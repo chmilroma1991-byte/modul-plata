@@ -138,7 +138,7 @@ h2{font-size:30px!important}}
 <body>
 <header><div class="wrap">
 <a class="logo" href="#top"><i></i>Модуль</a>
-<button class="cartbtn empty" id="cartBtn" aria-label="Мій запит">Запит<b id="cartN">0</b></button><button class="mbtn" id="mbtn" aria-expanded="false" aria-controls="mnav" aria-label="Меню">☰<span class="mt"> Меню</span></button><nav id="mnav"><a href="#catalog">Каталог</a><a href="#codes">Коди помилок</a><a href="#zapyt">Запит запчастини</a><a href="#order">Як замовити</a><a href="#about">Гарантія й оплата</a><a href="#contacts">Контакти</a></nav>
+<button class="cartbtn empty" id="cartBtn" aria-label="Кошик">Кошик<b id="cartN">0</b></button><button class="mbtn" id="mbtn" aria-expanded="false" aria-controls="mnav" aria-label="Меню">☰<span class="mt"> Меню</span></button><nav id="mnav"><a href="#catalog">Каталог</a><a href="#codes">Коди помилок</a><a href="#zapyt">Запит запчастини</a><a href="#order">Як замовити</a><a href="#about">Гарантія й оплата</a><a href="#contacts">Контакти</a></nav>
 </div></header>
 
 <div class="notice" role="note"><div class="wrap">Сайт щойно почав роботу. Облік усіх запчастин завершимо протягом місяця, тож частини позицій тут може ще не бути. Якщо потрібної плати не знайшли — напишіть нам, і вибачте за незручності.</div></div>
@@ -262,7 +262,7 @@ h2{font-size:30px!important}}
 <div class="steps">
 <div><h3>Знайдіть свою плату</h3><p>Код — на наклейці плати (у Bosch/Siemens це 9000… або 9001…). Пошук не зважає на пробіли.</p></div>
 <div><h3>Прошивка під вашу машину</h3><p>Силові модулі пральних Bosch/Siemens 2015–2020 рр. і модулі посудомийок Bosch перепрограмую під модель вашої машини.</p></div>
-<div><h3>Додайте до запиту</h3><p>Обов'язково вкажіть, чому вийшла з ладу попередня плата: без цього запити не розглядаються. Натисніть «До запиту» біля потрібних плат, потім «Надіслати запит» і скопіюйте текст.</p></div>
+<div><h3>Додайте в кошик</h3><p>Натисніть «У кошик» біля потрібних плат, потім «Оформити», залиште номер телефону і натисніть «Оформити замовлення».</p></div>
 <div><h3>Напишіть нам</h3><p>Вставте текст у Viber чи Telegram. Підтвердимо наявність, точну ціну та сумісність із вашою машиною. Запит може оброблятися до наступного дня. Ціни на сайті — стартові.</p></div>
 <div><h3>Отримайте посилку</h3><p>Нова Пошта по всій Україні за тарифами перевізника, або самовивіз у Ківерцях.</p></div>
 </div>
@@ -284,7 +284,7 @@ h2{font-size:30px!important}}
 <h2 style="font-size:36px">Пропозиції щодо сайту</h2>
 <p style="max-width:44em;font-size:17px">Сайт щойно запустився. Якщо щось незручно, не знайшли потрібного розділу чи маєте ідею, як зробити краще, напишіть нам. Кожну пропозицію читаємо.</p>
 <div class="row"><a class="btn" style="background:#7360f2;text-decoration:none" href="viber://chat?number=%2B380663775346">Написати у Viber</a></div>
-<p class="hint">Або на номер 066 377 53 46. Для запитів на запчастини, будь ласка, користуйтеся кнопкою «До запиту» або Telegram-ботом.</p>
+<p class="hint">Або на номер 066 377 53 46. Для запитів на запчастини, будь ласка, користуйтеся кнопкою «У кошик» або Telegram-ботом.</p>
 </div></section>
 
 <section class="band" id="contacts"><div class="wrap">
@@ -298,9 +298,9 @@ h2{font-size:30px!important}}
 </div></section>
 <footer><div class="wrap">Модуль — б/в плати для побутової техніки. Наявність оновлюється вручну, перед оплатою уточнюйте.<br>Продавець: ФОП Чміль Роман Миколайович, Ківерці, Волинська обл. Тел. 066 377 53 46.<br>Реквізити для оплати надсилаємо у Viber після підтвердження наявності.</div></footer>
 
-<div class="bar" id="bar" role="status"><span id="barTxt"></span><button id="openReq">Надіслати запит</button></div>
+<div class="bar" id="bar" role="status"><span id="barTxt"></span><button id="openReq">Оформити</button></div>
 <dialog id="dlg"><div class="dlg">
-<h2>Ваш запит</h2>
+<h2>Ваш кошик</h2>
 <ul id="reqList"></ul>
 <label for="note" class="hint" style="display:block;margin:0 0 6px">Модель вашої машини (необов'язково)</label>
 <textarea id="note" placeholder="Напр. Bosch WAS28440"></textarea>
@@ -309,7 +309,7 @@ h2{font-size:30px!important}}
 <label for="phone2" class="hint" style="display:block;margin:12px 0 6px;color:var(--ink)"><b>Ваш номер телефону (обов'язково)</b></label>
 <input id="phone2" type="tel" inputmode="tel" autocomplete="tel" placeholder="+380 __ ___ __ __" style="width:100%;font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;min-height:44px;box-sizing:border-box">
 <input id="hp2" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
-<div class="row"><button class="btn" id="sendReq">Надіслати запит</button><button class="btn ghost" id="clearReq">Очистити запит</button><button class="btn ghost" id="close">Закрити</button></div>
+<div class="row"><button class="btn" id="sendReq">Оформити замовлення</button><button class="btn ghost" id="clearReq">Очистити кошик</button><button class="btn ghost" id="close">Закрити</button></div>
 <p class="hint" id="copied"></p>
 <p class="hint" style="margin-top:4px">Або через <a id="tgReq" href="https://t.me/modul_plata_bot">Telegram-бот</a>.</p>
 </div></dialog>
@@ -356,7 +356,7 @@ function render(){
   $('count').textContent=f.length?`Знайдено: ${f.length}`:'Нічого не знайдено';
   $('list').innerHTML=f.length?f.slice(0,shown).map(it=>{
     const m=it.cat==='motor'?[it.note?'Маркування: '+it.note:'','Б/в. Розміри в см — див. схему вище'].filter(Boolean).join(' · '):[it.model&&it.kind?it.model:(/^(ревізія|платформа)/.test(it.model)?it.model:''),it.note].filter(Boolean).join(' · ');
-    return `<article class="item">${it.ph?`<button class="ph" data-ph="${esc(it.ph)}" data-code="${esc(it.code)}" aria-label="Фото плати ${esc(it.code)}"><img src="${esc(it.ph)}" alt="Плата ${esc(it.code)}" loading="lazy"></button>`:`<div class="nophoto"><div class="lbl"><b>${esc(it.code)}</b><span>${esc(it.brand)}${it.model&&!/^(ревізія|платформа)/.test(it.model)?'':(it.model?' · '+esc(it.model):'')}</span><span class="bars"></span></div><small>Фото надішлемо у Viber на запит</small></div>`}<div class="code" title="${esc(it.code)}">${esc(it.code)}</div><div class="what">${what(it)}</div>${m?`<div class="meta">${esc(m)}</div>`:''}${it.fits?`<div class="fits"><b>Стояла в:</b> ${esc(it.fits)}</div>`:''}${it.seen?`<div class="fits"><b>Зустрічається в моделях:</b> ${esc(it.seen)} <span class="meta">(за даними оголошень, сумісність уточнюйте)</span></div>`:''}${it.fw?`<div class="meta">З прошивкою під вашу машину — ${fmt(it.fw)} грн</div>`:(it.cat==='dish'&&it.brand!=='AEG / Electrolux'?'<div class="meta">З прошивкою під вашу машину — від 1\u00a0800 грн</div>':'')}${it.cat==='wash'&&it.brand==='Bosch / Siemens'&&it.kind==='силові модулі'?'<div class="meta">Перепрограмую під вашу машину (модулі 2015–2020 рр.), прошивка оплачується окремо</div>':''}<div class="foot"><span class="stock">${it.kit?`<span class="price">Комплект від 3\u00a0000 грн</span><br>${esc(it.kit)}${it.pr?'; окремо — від '+fmt(it.pr)+' грн':''}<br>`:`<span class="price">${it.pr?(it.exact?'':'від ')+fmt(it.pr)+' грн':'Ціна за запитом'}</span><br>`}В наявності: ${it.qty} шт</span><button class="add${req.has(it.id)?' on':''}" data-id="${it.id}">${req.has(it.id)?'Прибрати ✕':'До запиту'}</button></div></article>`}).join('')
+    return `<article class="item">${it.ph?`<button class="ph" data-ph="${esc(it.ph)}" data-code="${esc(it.code)}" aria-label="Фото плати ${esc(it.code)}"><img src="${esc(it.ph)}" alt="Плата ${esc(it.code)}" loading="lazy"></button>`:`<div class="nophoto"><div class="lbl"><b>${esc(it.code)}</b><span>${esc(it.brand)}${it.model&&!/^(ревізія|платформа)/.test(it.model)?'':(it.model?' · '+esc(it.model):'')}</span><span class="bars"></span></div><small>Фото надішлемо у Viber на запит</small></div>`}<div class="code" title="${esc(it.code)}">${esc(it.code)}</div><div class="what">${what(it)}</div>${m?`<div class="meta">${esc(m)}</div>`:''}${it.fits?`<div class="fits"><b>Стояла в:</b> ${esc(it.fits)}</div>`:''}${it.seen?`<div class="fits"><b>Зустрічається в моделях:</b> ${esc(it.seen)} <span class="meta">(за даними оголошень, сумісність уточнюйте)</span></div>`:''}${it.fw?`<div class="meta">З прошивкою під вашу машину — ${fmt(it.fw)} грн</div>`:(it.cat==='dish'&&it.brand!=='AEG / Electrolux'?'<div class="meta">З прошивкою під вашу машину — від 1\u00a0800 грн</div>':'')}${it.cat==='wash'&&it.brand==='Bosch / Siemens'&&it.kind==='силові модулі'?'<div class="meta">Перепрограмую під вашу машину (модулі 2015–2020 рр.), прошивка оплачується окремо</div>':''}<div class="foot"><span class="stock">${it.kit?`<span class="price">Комплект від 3\u00a0000 грн</span><br>${esc(it.kit)}${it.pr?'; окремо — від '+fmt(it.pr)+' грн':''}<br>`:`<span class="price">${it.pr?(it.exact?'':'від ')+fmt(it.pr)+' грн':'Ціна за запитом'}</span><br>`}В наявності: ${it.qty} шт</span><button class="add${req.has(it.id)?' on':''}" data-id="${it.id}">${req.has(it.id)?'Прибрати ✕':'У кошик'}</button></div></article>`}).join('')
     :`<div class="noresult"><p><b>«${esc(q)}» у каталозі поки немає.</b></p><p>Можливо, плата є, але ще не внесена на сайт. Залиште запит — перевіримо склад.</p><a class="btn" style="text-decoration:none;display:inline-block" href="#zapyt" data-zq="${esc(q)}">Залишити запит на цей код</a></div>`;
   $('more').hidden=f.length<=shown;
   $('motorHelp').hidden=cat!=='motor';
@@ -364,7 +364,7 @@ function render(){
 }
 function bar(){
   $('cartN').textContent=req.size;$('cartBtn').classList.toggle('empty',!req.size);
-  $('barTxt').textContent=`У запиті: ${req.size}`;
+  $('barTxt').textContent=`У кошику: ${req.size}`;
 }
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;cat=b.dataset.c;shown=24;tabs();render()});
 $('brand').addEventListener('change',e=>{brand=e.target.value;shown=24;render()});
@@ -378,7 +378,7 @@ function reqText(){
   return `Добрий день! Цікавлять запчастини:\n${lines.join('\n')}${n?`\nМоя машина: ${n}`:''}\nЧому вийшла з ладу попередня: ${$('why').value.trim()}\nПідкажіть ціну та наявність.`;
 }
 function dlgList(){
-  $('reqList').innerHTML=[...req].map(i=>items[i]).map(it=>`<li><span><b class="mono">${esc(it.code)}</b><br><small>${what(it)}</small></span><button data-id="${it.id}">✕ Прибрати</button></li>`).join('')||'<li>Запит порожній. Натисніть «До запиту» біля потрібної плати в каталозі.</li>';
+  $('reqList').innerHTML=[...req].map(i=>items[i]).map(it=>`<li><span><b class="mono">${esc(it.code)}</b><br><small>${what(it)}</small></span><button data-id="${it.id}">✕ Прибрати</button></li>`).join('')||'<li>Кошик порожній. Натисніть «У кошик» біля потрібної плати в каталозі.</li>';
 }
 const openReq=()=>{dlgList();{const f=[...req].map(i=>items[i])[0];$('tgReq').href='https://t.me/modul_plata_bot'+(f?'?start='+f.code.replace(/\s+/g,'_').replace(/[^A-Za-z0-9_-]/g,'').slice(0,60):'')}$('copied').textContent='Майстер зв\'яжеться з вами у Viber або телефоном.';$('dlg').showModal()};
 $('openReq').addEventListener('click',openReq);$('cartBtn').addEventListener('click',openReq);
@@ -404,7 +404,7 @@ async function sendZ(data,msgEl,btn){
   throw 0}catch(e){msgEl.textContent='Не вдалося надіслати. Напишіть, будь ласка, у Telegram-бот або Viber 066 377 53 46.';return false}
  finally{btn.disabled=false}}
 $('sendReq').addEventListener('click',async()=>{const its=[...req].map(i=>items[i]);
- if(!its.length){$('copied').textContent='Додайте плату до запиту кнопкою «До запиту» в каталозі.';return}
+ if(!its.length){$('copied').textContent='Кошик порожній. Додайте плату кнопкою «У кошик» в каталозі.';return}
  const ok=await sendZ({items:its.map(it=>`${it.code} — ${it.brand}, ${CAT[it.cat]||it.cat}`),model:$('note').value,why:$('why').value,phone:$('phone2').value,hp:$('hp2').value},$('copied'),$('sendReq'));
  if(ok){req.clear();save();dlgList();render()}});
 $('zSend').addEventListener('click',async()=>{if(!$('zCode').value.trim()){$('zMsg').textContent='Вкажіть код або назву запчастини.';return}
