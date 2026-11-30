@@ -14,7 +14,7 @@ async function zapyt(request, env) {
   if (d.hp) return json({ ok: true }); // пастка для ботів
   const phone = clip(d.phone, 40);
   const why = clip(d.why, 1500);
-  const items = (Array.isArray(d.items) ? d.items : []).slice(0, 30).map(x => clip(x, 120)).filter(Boolean);
+  const items = (Array.isArray(d.items) ? d.items : []).slice(0, 30).map(x => clip(x, 400)).filter(Boolean);
   if (phone.replace(/\D/g, '').length < 10) return json({ ok: false, error: 'phone' }, 400);
   if (!items.length) return json({ ok: false, error: 'items' }, 400);
   const order = d.kind === 'order';
