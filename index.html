@@ -249,8 +249,8 @@ h2{font-size:30px!important}}
 <label>Код з наклейки або назва запчастини<input id="zCode" placeholder="Напр. 9000 968 120 або двигун Indesit"></label>
 <label>Марка й модель машини<input id="zModel" placeholder="Напр. Bosch WAS28440"></label>
 <label><b>Що сталося з машиною перед поломкою? (обов'язково)</b><textarea id="zWhy" placeholder="Напр. вимкнулась під час віджиму, після грози, залило водою, вибило автомат…"></textarea></label>
-<div class="row" style="margin-top:0"><a class="btn" style="background:#229ed9;text-decoration:none" id="zTg" href="https://t.me/modul_plata_bot">Надіслати через Telegram-бот</a><button class="btn" style="background:#7360f2" id="zViber">Скопіювати й відкрити Viber</button></div>
-<p class="hint" id="zMsg">Telegram-бот сам перепитає деталі. Для Viber текст скопіюється — вставте його в чат.</p>
+<div class="row" style="margin-top:0"><a class="btn" style="background:#229ed9;text-decoration:none" id="zTg" href="https://t.me/modul_plata_bot">Надіслати через Telegram-бот</a></div>
+<p class="hint" id="zMsg">Telegram-бот сам перепитає деталі й передасть запит майстру.</p>
 </div>
 </div></section>
 
@@ -303,8 +303,8 @@ h2{font-size:30px!important}}
 <textarea id="note" placeholder="Напр. Bosch WAS28440"></textarea>
 <label for="why" class="hint" style="display:block;margin:12px 0 6px;color:var(--ink)"><b>Чому вийшла з ладу попередня плата? (обов'язково)</b></label>
 <textarea id="why" placeholder="Напр. машина вимкнулась під час віджиму, після грози, залило водою, вибило автомат…"></textarea>
-<div class="row"><button class="btn" id="copy">Скопіювати текст</button><button class="btn ghost" id="clearReq">Очистити запит</button><a class="btn" style="background:#7360f2;text-decoration:none" href="viber://chat?number=%2B380663775346">Viber</a><a class="btn" style="background:#229ed9;text-decoration:none" href="https://t.me/modul_plata_bot" id="tgReq">Telegram-бот</a><button class="btn ghost" id="close">Закрити</button></div>
-<p class="hint" id="copied">Скопіюйте текст і надішліть у Viber або Telegram на номер 066 377 53 46.</p>
+<div class="row"><button class="btn" id="copy">Скопіювати текст</button><button class="btn ghost" id="clearReq">Очистити запит</button><a class="btn" style="background:#229ed9;text-decoration:none" href="https://t.me/modul_plata_bot" id="tgReq">Telegram-бот</a><button class="btn ghost" id="close">Закрити</button></div>
+<p class="hint" id="copied">Надішліть запит через Telegram-бот — код плати підставиться сам.</p>
 </div></dialog>
 
 <dialog id="lb"><img id="lbImg" alt=""><div class="row" style="justify-content:space-between;align-items:center"><b class="mono" id="lbCap"></b><button class="btn ghost" id="lbClose">Закрити</button></div></dialog>
@@ -373,7 +373,7 @@ function reqText(){
 function dlgList(){
   $('reqList').innerHTML=[...req].map(i=>items[i]).map(it=>`<li><span><b class="mono">${esc(it.code)}</b><br><small>${what(it)}</small></span><button data-id="${it.id}">✕ Прибрати</button></li>`).join('')||'<li>Запит порожній. Натисніть «До запиту» біля потрібної плати в каталозі.</li>';
 }
-const openReq=()=>{dlgList();{const f=[...req].map(i=>items[i])[0];$('tgReq').href='https://t.me/modul_plata_bot'+(f?'?start='+f.code.replace(/\s+/g,'_').replace(/[^A-Za-z0-9_-]/g,'').slice(0,60):'')}$('copied').textContent='Скопіюйте текст і надішліть у Viber або Telegram на номер 066 377 53 46.';$('dlg').showModal()};
+const openReq=()=>{dlgList();{const f=[...req].map(i=>items[i])[0];$('tgReq').href='https://t.me/modul_plata_bot'+(f?'?start='+f.code.replace(/\s+/g,'_').replace(/[^A-Za-z0-9_-]/g,'').slice(0,60):'')}$('copied').textContent='Надішліть запит через Telegram-бот — код плати підставиться сам.';$('dlg').showModal()};
 $('openReq').addEventListener('click',openReq);$('cartBtn').addEventListener('click',openReq);
 $('reqList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;req.delete(+b.dataset.id);save();dlgList();render()});
 $('close').addEventListener('click',()=>$('dlg').close());
@@ -418,9 +418,7 @@ $('mnav').addEventListener('click',e=>{if(e.target.closest('a')){document.queryS
 
 function zText(){return ['Запит запчастини з сайту','Код / назва: '+$('zCode').value.trim(),'Машина: '+($('zModel').value.trim()||'—'),'Що сталося: '+$('zWhy').value.trim()].join('\n')}
 $('zCode').addEventListener('input',()=>{const c=$('zCode').value.replace(/\s+/g,'_').replace(/[^A-Za-z0-9_-]/g,'').slice(0,60);$('zTg').href='https://t.me/modul_plata_bot'+(c?'?start='+c:'')});
-$('zViber').addEventListener('click',async()=>{if(!$('zCode').value.trim()){$('zMsg').textContent='Вкажіть код або назву запчастини.';$('zCode').focus();return}if($('zWhy').value.trim().length<10){$('zMsg').textContent='Опишіть, що сталося з машиною перед поломкою: без цього запит не розглядається.';$('zWhy').focus();return}
- try{await navigator.clipboard.writeText(zText());$('zMsg').textContent='Скопійовано. Вставте текст у чат Viber.'}catch(e){$('zMsg').textContent='Скопіюйте вручну: '+zText()}
- location.href='viber://chat?number=%2B380663775346'});
+
 document.addEventListener('click',e=>{const a=e.target.closest('[data-zq]');if(!a)return;$('zCode').value=a.dataset.zq;$('zCode').dispatchEvent(new Event('input'))});
 
 
