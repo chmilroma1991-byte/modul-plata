@@ -372,13 +372,14 @@ async function sendZ(data,msgEl,btn){
  btn.disabled=true;msgEl.textContent='Надсилаю…';
  try{const r=await fetch('/api/zapyt',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});
   const j=await r.json().catch(()=>({}));
-  if(r.ok&&j.ok){msgEl.textContent='Запит надіслано. Майстер зв\'яжеться з вами у Viber або телефоном.';return true}
+  if(r.ok&&j.ok){msgEl.textContent=data.kind==='order'?'Замовлення оформлено. Майстер зв\'яжеться з вами телефоном для підтвердження.':'Запит надіслано. Майстер зв\'яжеться з вами телефоном.';return true}
   throw 0}catch(e){msgEl.textContent='Не вдалося надіслати. Напишіть, будь ласка, у Telegram-бот або Viber 066 377 53 46.';return false}
  finally{btn.disabled=false}}
 $('sendReq').addEventListener('click',async()=>{const its=[...req].map(i=>items[i]);
  if(!its.length){$('copied').textContent='Кошик порожній. Додайте плату кнопкою «У кошик» в каталозі.';return}
- const ok=await sendZ({items:its.map(it=>`${it.code} — ${it.brand}, ${CAT[it.cat]||it.cat}`),model:$('note').value,why:$('why').value,phone:$('phone2').value,hp:$('hp2').value},$('copied'),$('sendReq'));
- if(ok){req.clear();save();dlgList();render()}});
+ const pr=it=>it.pr?(it.exact?'':'від ')+fmt(it.pr)+' грн':'ціна за запитом';
+ const ok=await sendZ({kind:'order',total:its.reduce((t,it)=>t+(it.pr||0),0),items:its.map(it=>`${it.code} — ${it.brand}, ${CAT[it.cat]||it.cat} — ${pr(it)}`),model:$('note').value,why:$('why').value,phone:$('phone2').value,hp:$('hp2').value},$('copied'),$('sendReq'));
+ if(ok){req.clear();save();dlgList();render();$('reqList').innerHTML='<li><b>Оформлено:</b></li>'+its.map(it=>`<li>${esc(it.code)} — ${esc(it.brand)} · ${pr(it)}</li>`).join('')}});
 $('zSend').addEventListener('click',async()=>{if(!$('zCode').value.trim()){$('zMsg').textContent='Вкажіть код або назву запчастини.';return}
  const ok=await sendZ({items:[$('zCode').value],model:$('zModel').value,why:$('zWhy').value,phone:$('zPhone').value,hp:$('zHp').value},$('zMsg'),$('zSend'));
  if(ok){['zCode','zModel','zWhy','zPhone'].forEach(i=>$(i).value='')}});

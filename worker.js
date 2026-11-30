@@ -17,11 +17,14 @@ async function zapyt(request, env) {
   const items = (Array.isArray(d.items) ? d.items : []).slice(0, 30).map(x => clip(x, 120)).filter(Boolean);
   if (phone.replace(/\D/g, '').length < 10) return json({ ok: false, error: 'phone' }, 400);
   if (!items.length) return json({ ok: false, error: 'items' }, 400);
+  const order = d.kind === 'order';
+  const total = Number(d.total) > 0 ? Math.round(Number(d.total)) : 0;
   const text = [
-    '🔧 Новий запит з сайту',
+    order ? '🛒 Нове замовлення з сайту (кошик)' : '🔧 Новий запит запчастини з сайту',
     '',
-    'Плати:',
+    order ? 'Товари:' : 'Плати:',
     ...items.map(x => '• ' + x),
+    ...(order && total ? ['Разом: ' + total.toLocaleString('uk-UA') + ' грн'] : []),
     '',
     'Машина: ' + (clip(d.model, 200) || '—'),
     'Що сталося: ' + (why || '—'),
