@@ -26,7 +26,7 @@ def fmt(n): return f'{n:,}'.replace(',',' ')
 used=set(); urls=[]
 E=html.escape
 for r in d:
-    cat,brand,kind,code,model,qty,note,fits,ph,pr,kit,seen,exact,fw=r
+    cat,brand,kind,code,model,qty,note,fits,ph,pr,kit,seen,exact,fw=r[:14]; kp=r[14] if len(r)>14 else 0
     if cat not in KC or not code: continue
     if not re.search(r'[A-Za-z0-9]',code):  # плата без коду: називаємо за машиною
         code=re.sub(r'^з (машини )?','',model).strip(); model=''
@@ -43,6 +43,7 @@ for r in d:
     title=f'{code}{" "+mdl if mdl else ""} — б/в {what} | Модуль, Ківерці'
     desc=f'{name}: б/в {what}. {price.capitalize()}, в наявності {qty} шт. Перевірена майстром, відправка Новою Поштою по Україні.'
     rows=[f'<li>Ціна: <b>{E(price)}</b></li>']
+    if kit: rows.append(f'<li>{E(kit)}'+(f': <b>{fmt(kp)} грн</b>' if kp else '')+'</li>')
     if fw: rows.append(f'<li>З прошивкою під вашу машину: <b>{fmt(fw)} грн</b></li>')
     rows.append(f'<li>В наявності: {qty} шт</li>')
     if mdl: rows.append(f'<li>Маркування: {E(mdl)}</li>')
