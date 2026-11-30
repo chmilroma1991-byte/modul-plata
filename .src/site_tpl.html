@@ -372,7 +372,7 @@ async function sendZ(data,msgEl,btn){
  btn.disabled=true;msgEl.textContent='Надсилаю…';
  try{const r=await fetch('/api/zapyt',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});
   const j=await r.json().catch(()=>({}));
-  if(r.ok&&j.ok){msgEl.textContent=data.kind==='order'?'Замовлення оформлено. Майстер зв\'яжеться з вами телефоном для підтвердження.':'Запит надіслано. Майстер зв\'яжеться з вами телефоном.';return true}
+  if(r.ok&&j.ok){msgEl.innerHTML=(data.kind==='order'?'Замовлення оформлено. Майстер зв\'яжеться з вами телефоном для підтвердження.':'Запит надіслано. Майстер зв\'яжеться з вами телефоном.')+'<br>Якщо терміново, телефонуйте: <a href="tel:+380663775346"><b>066 377 53 46</b></a>';return true}
   throw 0}catch(e){msgEl.textContent='Не вдалося надіслати. Напишіть, будь ласка, у Telegram-бот або Viber 066 377 53 46.';return false}
  finally{btn.disabled=false}}
 $('sendReq').addEventListener('click',async()=>{const its=[...req].map(i=>items[i]);
