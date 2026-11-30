@@ -221,8 +221,11 @@ h2{font-size:30px!important}}
 <label>Код з наклейки або назва запчастини<input id="zCode" placeholder="Напр. 9000 968 120 або двигун Indesit"></label>
 <label>Марка й модель машини<input id="zModel" placeholder="Напр. Bosch WAS28440"></label>
 <label><b>Що сталося з машиною перед поломкою? (обов'язково)</b><textarea id="zWhy" placeholder="Напр. вимкнулась під час віджиму, після грози, залило водою, вибило автомат…"></textarea></label>
-<div class="row" style="margin-top:0"><a class="btn" style="background:#229ed9;text-decoration:none" id="zTg" href="https://t.me/modul_plata_bot">Надіслати через Telegram-бот</a></div>
-<p class="hint" id="zMsg">Telegram-бот сам перепитає деталі й передасть запит майстру.</p>
+<label><b>Ваш номер телефону (обов'язково)</b><input id="zPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+380 __ ___ __ __"></label>
+<input id="zHp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+<div class="row" style="margin-top:0"><button class="btn" id="zSend">Надіслати запит</button></div>
+<p class="hint">Або через <a id="zTg" href="https://t.me/modul_plata_bot">Telegram-бот</a>.</p>
+<p class="hint" id="zMsg">Майстер зв'яжеться з вами у Viber або телефоном, зазвичай того ж дня.</p>
 </div>
 </div></section>
 
@@ -275,8 +278,12 @@ h2{font-size:30px!important}}
 <textarea id="note" placeholder="Напр. Bosch WAS28440"></textarea>
 <label for="why" class="hint" style="display:block;margin:12px 0 6px;color:var(--ink)"><b>Чому вийшла з ладу попередня плата? (обов'язково)</b></label>
 <textarea id="why" placeholder="Напр. машина вимкнулась під час віджиму, після грози, залило водою, вибило автомат…"></textarea>
-<div class="row"><button class="btn" id="copy">Скопіювати текст</button><button class="btn ghost" id="clearReq">Очистити запит</button><a class="btn" style="background:#229ed9;text-decoration:none" href="https://t.me/modul_plata_bot" id="tgReq">Telegram-бот</a><button class="btn ghost" id="close">Закрити</button></div>
-<p class="hint" id="copied">Надішліть запит через Telegram-бот — код плати підставиться сам.</p>
+<label for="phone2" class="hint" style="display:block;margin:12px 0 6px;color:var(--ink)"><b>Ваш номер телефону (обов'язково)</b></label>
+<input id="phone2" type="tel" inputmode="tel" autocomplete="tel" placeholder="+380 __ ___ __ __" style="width:100%;font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;min-height:44px;box-sizing:border-box">
+<input id="hp2" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+<div class="row"><button class="btn" id="sendReq">Надіслати запит</button><button class="btn ghost" id="clearReq">Очистити запит</button><button class="btn ghost" id="close">Закрити</button></div>
+<p class="hint" id="copied"></p>
+<p class="hint" style="margin-top:4px">Або через <a id="tgReq" href="https://t.me/modul_plata_bot">Telegram-бот</a>.</p>
 </div></dialog>
 
 <dialog id="lb"><img id="lbImg" alt=""><div class="row" style="justify-content:space-between;align-items:center"><b class="mono" id="lbCap"></b><button class="btn ghost" id="lbClose">Закрити</button></div></dialog>
@@ -345,11 +352,10 @@ function reqText(){
 function dlgList(){
   $('reqList').innerHTML=[...req].map(i=>items[i]).map(it=>`<li><span><b class="mono">${esc(it.code)}</b><br><small>${what(it)}</small></span><button data-id="${it.id}">✕ Прибрати</button></li>`).join('')||'<li>Запит порожній. Натисніть «До запиту» біля потрібної плати в каталозі.</li>';
 }
-const openReq=()=>{dlgList();{const f=[...req].map(i=>items[i])[0];$('tgReq').href='https://t.me/modul_plata_bot'+(f?'?start='+f.code.replace(/\s+/g,'_').replace(/[^A-Za-z0-9_-]/g,'').slice(0,60):'')}$('copied').textContent='Надішліть запит через Telegram-бот — код плати підставиться сам.';$('dlg').showModal()};
+const openReq=()=>{dlgList();{const f=[...req].map(i=>items[i])[0];$('tgReq').href='https://t.me/modul_plata_bot'+(f?'?start='+f.code.replace(/\s+/g,'_').replace(/[^A-Za-z0-9_-]/g,'').slice(0,60):'')}$('copied').textContent='Майстер зв\'яжеться з вами у Viber або телефоном.';$('dlg').showModal()};
 $('openReq').addEventListener('click',openReq);$('cartBtn').addEventListener('click',openReq);
 $('reqList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;req.delete(+b.dataset.id);save();dlgList();render()});
 $('close').addEventListener('click',()=>$('dlg').close());
-$('copy').addEventListener('click',async()=>{if(!$('why').value.trim()){$('copied').textContent='Напишіть, чому вийшла з ладу попередня плата — без цього запит не розглядається.';$('why').focus();return}try{await navigator.clipboard.writeText(reqText());$('copied').textContent='Скопійовано. Вставте в месенджер і надішліть.'}catch(e){$('note').value=reqText();$('copied').textContent='Не вдалося скопіювати автоматично — текст у полі вище, виділіть і скопіюйте.'}});
 $('lbClose').addEventListener('click',()=>$('lb').close());
 $('lb').addEventListener('click',e=>{if(e.target.id==='lb')$('lb').close()});
 tabs();render();
@@ -360,6 +366,24 @@ function codes(){const nq=norm($('cq').value);let any=0;
 $('cq').addEventListener('input',codes);
 $('cgs').addEventListener('click',e=>{const b=e.target.closest('.go');if(!b)return;const g=CG[+b.dataset.g];cat=g.cat;brand=g.brand;q='';$('q1').value='';$('q2').value='';shown=24;tabs();render();$('catalog').scrollIntoView()});
 codes();
+async function sendZ(data,msgEl,btn){
+ const digits=(data.phone||'').replace(/\D/g,'');
+ if(digits.length<10){msgEl.textContent='Вкажіть номер телефону, щоб майстер міг з вами зв\'язатися.';return false}
+ if((data.why||'').trim().length<10){msgEl.textContent='Опишіть, що сталося з машиною перед поломкою: без цього запит не розглядається.';return false}
+ btn.disabled=true;msgEl.textContent='Надсилаю…';
+ try{const r=await fetch('/api/zapyt',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});
+  const j=await r.json().catch(()=>({}));
+  if(r.ok&&j.ok){msgEl.textContent='Запит надіслано. Майстер зв\'яжеться з вами у Viber або телефоном.';return true}
+  throw 0}catch(e){msgEl.textContent='Не вдалося надіслати. Напишіть, будь ласка, у Telegram-бот або Viber 066 377 53 46.';return false}
+ finally{btn.disabled=false}}
+$('sendReq').addEventListener('click',async()=>{const its=[...req].map(i=>items[i]);
+ if(!its.length){$('copied').textContent='Додайте плату до запиту кнопкою «До запиту» в каталозі.';return}
+ const ok=await sendZ({items:its.map(it=>`${it.code} — ${it.brand}, ${CAT[it.cat]||it.cat}`),model:$('note').value,why:$('why').value,phone:$('phone2').value,hp:$('hp2').value},$('copied'),$('sendReq'));
+ if(ok){req.clear();save();dlgList();render()}});
+$('zSend').addEventListener('click',async()=>{if(!$('zCode').value.trim()){$('zMsg').textContent='Вкажіть код або назву запчастини.';return}
+ const ok=await sendZ({items:[$('zCode').value],model:$('zModel').value,why:$('zWhy').value,phone:$('zPhone').value,hp:$('zHp').value},$('zMsg'),$('zSend'));
+ if(ok){['zCode','zModel','zWhy','zPhone'].forEach(i=>$(i).value='')}});
+
 $('brands').addEventListener('click',e=>{const b=e.target.closest('.bchip');if(!b)return;brand=b.dataset.b;shown=24;tabs();render()});
 
 const sug=$('sug');let sugI=-1;
