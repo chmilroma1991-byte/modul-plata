@@ -407,7 +407,7 @@ $('sendReq').addEventListener('click',async()=>{const its=[...req].map(i=>items[
  if(!its.length){$('copied').textContent='Кошик порожній. Додайте плату кнопкою «У кошик» в каталозі.';return}
  const pr=it=>it.pr?(it.exact?'':'від ')+fmt(it.pr)+' грн':'ціна за запитом';
  const ok=await sendZ({kind:'order',total:its.reduce((t,it)=>t+(it.pr||0),0),items:its.map(it=>`${it.code} — ${it.brand}, ${CAT[it.cat]||it.cat} — ${pr(it)}`),model:$('note').value,why:$('why').value,phone:$('phone2').value,hp:$('hp2').value},$('copied'),$('sendReq'));
- if(ok){req.clear();save();dlgList();render();$('reqList').innerHTML='<li><b>Оформлено:</b></li>'+its.map(it=>`<li>${esc(it.code)} — ${esc(it.brand)} · ${pr(it)}</li>`).join('')}});
+ if(ok){req.clear();save();dlgList();render();$('reqList').innerHTML='<li style="background:#e6f4ea;color:#14532d;border-radius:10px;padding:12px;border:0;display:block"><div><b>✅ Замовлення оформлено</b><br>Майстер зв\'яжеться з вами телефоном для підтвердження.<br>Якщо терміново, телефонуйте: <a href="tel:+380663775346" style="color:#14532d"><b>066&nbsp;377&nbsp;53&nbsp;46</b></a></div></li><li><b>Ви замовили:</b></li>'+its.map(it=>`<li>${esc(it.code)} — ${esc(it.brand)} · ${pr(it)}</li>`).join('');['note','why','phone2'].forEach(i=>$(i).value='');$('copied').textContent='';$('dlg').querySelector('.dlg').scrollTop=0}});
 $('zSend').addEventListener('click',async()=>{if(!$('zCode').value.trim()){$('zMsg').textContent='Вкажіть код або назву запчастини.';return}
  const ok=await sendZ({items:[$('zCode').value],model:$('zModel').value,why:$('zWhy').value,phone:$('zPhone').value,hp:$('zHp').value},$('zMsg'),$('zSend'));
  if(ok){['zCode','zModel','zWhy','zPhone'].forEach(i=>$(i).value='')}});
