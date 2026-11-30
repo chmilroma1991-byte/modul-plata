@@ -220,7 +220,7 @@ h2{font-size:30px!important}}
 <div class="zf">
 <label>Код з наклейки або назва запчастини<input id="zCode" placeholder="Напр. 9000 968 120 або двигун Indesit"></label>
 <label>Марка й модель машини<input id="zModel" placeholder="Напр. Bosch WAS28440"></label>
-<label><b>Що сталося з машиною перед поломкою? (обов'язково)</b><textarea id="zWhy" placeholder="Напр. вимкнулась під час віджиму, після грози, залило водою, вибило автомат…"></textarea></label>
+<label><b>Що сталося з машиною перед поломкою? (необов'язково)</b><textarea id="zWhy" placeholder="Напр. вимкнулась під час віджиму, після грози, залило водою, вибило автомат…"></textarea></label>
 <label><b>Ваш номер телефону (обов'язково)</b><input id="zPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+380 __ ___ __ __"></label>
 <input id="zHp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
 <div class="row" style="margin-top:0"><button class="btn" id="zSend">Надіслати запит</button></div>
@@ -276,7 +276,7 @@ h2{font-size:30px!important}}
 <ul id="reqList"></ul>
 <label for="note" class="hint" style="display:block;margin:0 0 6px">Модель вашої машини (необов'язково)</label>
 <textarea id="note" placeholder="Напр. Bosch WAS28440"></textarea>
-<label for="why" class="hint" style="display:block;margin:12px 0 6px;color:var(--ink)"><b>Чому вийшла з ладу попередня плата? (обов'язково)</b></label>
+<label for="why" class="hint" style="display:block;margin:12px 0 6px;color:var(--ink)"><b>Чому вийшла з ладу попередня плата? (необов'язково)</b></label>
 <textarea id="why" placeholder="Напр. машина вимкнулась під час віджиму, після грози, залило водою, вибило автомат…"></textarea>
 <label for="phone2" class="hint" style="display:block;margin:12px 0 6px;color:var(--ink)"><b>Ваш номер телефону (обов'язково)</b></label>
 <input id="phone2" type="tel" inputmode="tel" autocomplete="tel" placeholder="+380 __ ___ __ __" style="width:100%;font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;min-height:44px;box-sizing:border-box">
@@ -369,7 +369,6 @@ codes();
 async function sendZ(data,msgEl,btn){
  const digits=(data.phone||'').replace(/\D/g,'');
  if(digits.length<10){msgEl.textContent='Вкажіть номер телефону, щоб майстер міг з вами зв\'язатися.';return false}
- if((data.why||'').trim().length<10){msgEl.textContent='Опишіть, що сталося з машиною перед поломкою: без цього запит не розглядається.';return false}
  btn.disabled=true;msgEl.textContent='Надсилаю…';
  try{const r=await fetch('/api/zapyt',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});
   const j=await r.json().catch(()=>({}));

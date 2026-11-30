@@ -16,7 +16,6 @@ async function zapyt(request, env) {
   const why = clip(d.why, 1500);
   const items = (Array.isArray(d.items) ? d.items : []).slice(0, 30).map(x => clip(x, 120)).filter(Boolean);
   if (phone.replace(/\D/g, '').length < 10) return json({ ok: false, error: 'phone' }, 400);
-  if (why.length < 10) return json({ ok: false, error: 'why' }, 400);
   if (!items.length) return json({ ok: false, error: 'items' }, 400);
   const text = [
     '🔧 Новий запит з сайту',
@@ -25,7 +24,7 @@ async function zapyt(request, env) {
     ...items.map(x => '• ' + x),
     '',
     'Машина: ' + (clip(d.model, 200) || '—'),
-    'Що сталося: ' + why,
+    'Що сталося: ' + (why || '—'),
     '',
     'Телефон: ' + phone,
   ].join('\n');
