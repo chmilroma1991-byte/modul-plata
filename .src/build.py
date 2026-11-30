@@ -16,3 +16,54 @@ for c in ['wash','dry','dish','motor']:
 t=t.replace('__ALLCODES__','\n'.join(out)).replace('__DATA__',raw.replace('</','<\\/'))
 open(os.path.join(R,'..','index.html'),'w').write(t)
 print('ok',len(d))
+
+# --- Окрема сторінка на кожну плату: /p/<код>.html (щоб Google знаходив за кодом) ---
+import shutil, datetime
+SITE='https://modul-plata.com.ua'
+KC={'wash':'пральної машини','dry':'сушильної машини','dish':'посудомийної машини'}
+P=os.path.join(R,'..','p'); shutil.rmtree(P,ignore_errors=True); os.makedirs(P)
+def fmt(n): return f'{n:,}'.replace(',',' ')
+used=set(); urls=[]
+E=html.escape
+for r in d:
+    cat,brand,kind,code,model,qty,note,fits,ph,pr,kit,seen,exact,fw=r
+    if cat not in KC or not code: continue
+    if not re.search(r'[A-Za-z0-9]',code):  # плата без коду: називаємо за машиною
+        code=re.sub(r'^з (машини )?','',model).strip(); model=''
+        if not re.search(r'[A-Za-z0-9]',code): continue
+    slug=re.sub(r'[^a-z0-9]+','-',(code).lower()).strip('-')
+    if slug in used: slug=re.sub(r'[^a-z0-9]+','-',(brand+'-'+code).lower()).strip('-')
+    n=2;base=slug
+    while slug in used: slug=f'{base}-{n}';n+=1
+    used.add(slug)
+    mdl=model if model and model!='двигун' else ''
+    name=f'Модуль {code}' + (f' ({mdl})' if mdl else '')
+    what=f'плата для {KC[cat]} {brand}' + (f', {kind}' if kind else '')
+    price=(('' if exact else 'від ')+fmt(pr)+' грн') if pr else 'ціна за запитом'
+    title=f'{code}{" "+mdl if mdl else ""} — б/в {what} | Модуль, Ківерці'
+    desc=f'{name}: б/в {what}. {price.capitalize()}, в наявності {qty} шт. Перевірена майстром, відправка Новою Поштою по Україні.'
+    rows=[f'<li>Ціна: <b>{E(price)}</b></li>']
+    if fw: rows.append(f'<li>З прошивкою під вашу машину: <b>{fmt(fw)} грн</b></li>')
+    rows.append(f'<li>В наявності: {qty} шт</li>')
+    if mdl: rows.append(f'<li>Маркування: {E(mdl)}</li>')
+    if fits: rows.append(f'<li>Ставилась у: {E(fits)}</li>')
+    if note: rows.append(f'<li>{E(note)}</li>')
+    img=f'<img src="/{E(ph)}" alt="Плата {E(code)}" style="width:100%;max-width:640px;border-radius:12px;display:block;margin:16px 0">' if ph else ''
+    q=E(re.sub(r'\s+',' ',code))
+    page=f'''<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{E(title)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{SITE}/p/{slug}.html">
+{f'<meta property="og:image" content="{SITE}/{E(ph)}">' if ph else ''}
+<style>body{{font:17px/1.5 system-ui,sans-serif;margin:0;background:#f6f5f1;color:#14231b}}header{{background:#0f3d2a;padding:14px 20px}}header a{{color:#fff;font-weight:700;text-decoration:none}}main{{max-width:720px;margin:0 auto;padding:20px}}h1{{font-size:28px;line-height:1.2;margin:8px 0}}.c{{font-family:monospace;font-size:20px;color:#0f3d2a}}.btn{{display:inline-block;background:#0f3d2a;color:#fff;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:600;margin:8px 8px 0 0}}.g{{background:#fff;color:#0f3d2a;border:1px solid #0f3d2a}}</style></head><body>
+<header><a href="/">← Модуль — каталог плат</a></header><main>
+<div class="c">{E(code)}</div><h1>{E(name)} — б/в {E(what)}</h1>{img}
+<ul>{"".join(rows)}</ul>
+<p>Б/в плата, перевірена майстром з досвідом понад 15 років. Відправка Новою Поштою по всій Україні, оплата на рахунок ФОП або накладеним платежем.</p>
+<a class="btn" href="/?q={q}#catalog">Замовити на сайті</a><a class="btn g" href="tel:+380663775346">066 377 53 46</a>
+</main></body></html>'''
+    open(os.path.join(P,slug+'.html'),'w').write(page)
+    urls.append(f'{SITE}/p/{slug}.html')
+today=datetime.date.today().isoformat()
+sm=['<?xml version="1.0" encoding="UTF-8"?>','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',f'<url><loc>{SITE}/</loc><lastmod>{today}</lastmod></url>']
+sm+=[f'<url><loc>{u}</loc><lastmod>{today}</lastmod></url>' for u in urls]+['</urlset>']
+open(os.path.join(R,'..','sitemap.xml'),'w').write('\n'.join(sm)+'\n')
+print('pages',len(urls))

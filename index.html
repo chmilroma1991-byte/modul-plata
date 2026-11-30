@@ -397,6 +397,7 @@ function codes(){const nq=norm($('cq').value);let any=0;
 $('cq').addEventListener('input',codes);
 $('cgs').addEventListener('click',e=>{const b=e.target.closest('.go');if(!b)return;const g=CG[+b.dataset.g];cat=g.cat;brand=g.brand;q='';$('q1').value='';$('q2').value='';shown=24;tabs();render();$('catalog').scrollIntoView()});
 codes();
+{const u=new URLSearchParams(location.search).get('q');if(u){q=u;$('q1').value=u;$('q2').value=u;cat='all';brand='';shown=24;tabs();render();setTimeout(()=>$('catalog').scrollIntoView(),100)}}
 async function sendZ(data,msgEl,btn){
  const digits=(data.phone||'').replace(/\D/g,'');
  if(digits.length<10){msgEl.textContent='Вкажіть номер телефону, щоб майстер міг з вами зв\'язатися.';return false}
