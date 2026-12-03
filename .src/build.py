@@ -2,7 +2,13 @@
 import json,html,os,re
 R=os.path.dirname(os.path.abspath(__file__))
 t=open(os.path.join(R,'site_tpl.html')).read()
-raw=open(os.path.join(R,'pub.json')).read();d=json.loads(raw)
+d=json.load(open(os.path.join(R,'pub.json')))
+# Без фото ціну не показуємо (ціна лишається в pub.json)
+for r in d:
+    if not r[8]:
+        r[9]=0
+        if len(r)>14: r[14]=0
+raw=json.dumps(d,ensure_ascii=False,separators=(',',':'))
 CAT={'wash':'Пральні машини','dry':'Сушильні машини','dish':'Посудомийні машини','motor':'Двигуни'}
 out=[]
 for c in ['wash','dry','dish','motor']:
