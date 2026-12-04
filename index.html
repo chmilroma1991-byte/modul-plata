@@ -179,7 +179,7 @@ h2{font-size:30px!important}}
 <section class="band" id="catalog"><div class="wrap">
 <h2 style="font-size:36px">Каталог плат</h2>
 <div class="toolbar" id="tabs"></div>
-<div class="toolbar brands" id="brands" hidden></div>
+<div class="toolbar brands" id="brands" hidden></div><div class="toolbar brands" id="types" hidden></div>
 <div id="motorHelp" hidden style="margin:0 0 18px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--card)">
 <h3 style="font-size:20px;margin-bottom:8px">Як міряємо двигун</h3>
 <svg viewBox="0 0 680 230" style="width:100%;height:auto;display:block" role="img" aria-label="Схема вимірювання двигуна"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5"/></marker></defs>
@@ -330,9 +330,11 @@ const items=D.map((r,i)=>({id:i,cat:r[0],brand:r[1],kind:r[2],code:r[3],model:r[
 const fmt=n=>n.toLocaleString('uk-UA').replace(/\s/g,'\u00a0');
 items.sort((a,b)=>(b.ph?1:0)-(a.ph?1:0));items.forEach((it,i)=>it.id=i);
 const norm=s=>s.toLowerCase().replace(/[\s\-_.\/]/g,'');
+const TY={main:'Main / силові',ind:'Індикації',kit:'Комплекти'};
+items.forEach(it=>{const t=(it.kind+' '+it.model+' '+it.code).toLowerCase();it.ty=it.cat==='motor'?'':(/\+|комплект/.test(it.code+' '+it.model.toLowerCase())?'kit':/індикац|дисплей/.test(t)?'ind':'main')});
 items.forEach(it=>it.key=norm([it.seen,it.code,it.brand,it.kind,it.model,it.note,it.fits,CAT[it.cat]].join(' ')));
 const $=id=>document.getElementById(id);
-let cat='all',brand='',q='',shown=24;
+let cat='all',brand='',ty='',q='',shown=24;
 let req=new Set();
 try{(JSON.parse(localStorage.getItem('req')||'[]')).forEach(c=>{const it=items.find(x=>x.code===c);if(it)req.add(it.id)})}catch(e){}
 const save=()=>{try{localStorage.setItem('req',JSON.stringify([...req].map(i=>items[i].code)))}catch(e){}};
@@ -349,6 +351,11 @@ function tabs(){
   const nb=b=>items.filter(i=>(cat==='all'||i.cat===cat)&&(!b||i.brand===b)).length;
   $('brands').hidden=cat==='all';
   $('brands').innerHTML=cat==='all'?'':[''].concat(bs).map(b=>`<button class="bchip" data-b="${esc(b)}" aria-pressed="${b===brand}">${b?esc(b):'Усі марки'}<small>${nb(b)}</small></button>`).join('');
+  const base=items.filter(i=>(cat==='all'||i.cat===cat)&&(!brand||i.brand===brand)&&i.ty);
+  const ts=Object.keys(TY).filter(t=>base.some(i=>i.ty===t));
+  if(!ts.includes(ty))ty='';
+  $('types').hidden=cat==='motor'||ts.length<2;
+  $('types').innerHTML=$('types').hidden?'':[''].concat(ts).map(t=>`<button class="bchip" data-t="${t}" aria-pressed="${t===ty}">${t?TY[t]:'Усі типи'}<small>${t?base.filter(i=>i.ty===t).length:base.length}</small></button>`).join('');
 }
 function what(it){
   if(it.cat==='motor')return `Двигун для пральної машини ${esc(it.brand)} · ${esc(it.model)}`;
@@ -357,7 +364,7 @@ function what(it){
 }
 function render(){
   const nq=norm(q);
-  const f=items.filter(i=>(cat==='all'||i.cat===cat)&&(!brand||i.brand===brand)&&(!nq||i.key.includes(nq)));
+  const f=items.filter(i=>(cat==='all'||i.cat===cat)&&(!brand||i.brand===brand)&&(!ty||i.ty===ty)&&(!nq||i.key.includes(nq)));
   $('count').textContent=f.length?`Знайдено: ${f.length}`:'Нічого не знайдено';
   $('list').innerHTML=f.length?f.slice(0,shown).map(it=>{
     const m=it.cat==='motor'?[it.note?'Маркування: '+it.note:'','Б/в. Розміри в см — див. схему вище'].filter(Boolean).join(' · '):[it.model&&it.kind?it.model:(/^(ревізія|платформа)/.test(it.model)?it.model:''),it.note].filter(Boolean).join(' · ');
@@ -421,6 +428,7 @@ $('zSend').addEventListener('click',async()=>{if(!$('zCode').value.trim()){$('zM
  const ok=await sendZ({items:[$('zCode').value],model:$('zModel').value,why:$('zWhy').value,phone:$('zPhone').value,hp:$('zHp').value},$('zMsg'),$('zSend'));
  if(ok){['zCode','zModel','zWhy','zPhone'].forEach(i=>$(i).value='')}});
 
+$('types').addEventListener('click',e=>{const b=e.target.closest('.bchip');if(!b)return;ty=b.dataset.t;shown=24;tabs();render()});
 $('brands').addEventListener('click',e=>{const b=e.target.closest('.bchip');if(!b)return;brand=b.dataset.b;shown=24;tabs();render()});
 
 const sug=$('sug');let sugI=-1;
