@@ -52,6 +52,10 @@ nav a{text-decoration:none;opacity:.85;padding:6px 0}nav a:hover{opacity:1;color
 .search input{flex:1;border:0;background:transparent;font:500 17px Inter,sans-serif;padding:10px 12px;color:#14201b;outline:none}
 .search button{border:0;background:var(--cu);color:#1a0f05;font:700 16px Inter,sans-serif;padding:0 20px;border-radius:7px;min-height:44px;cursor:pointer}
 .search:focus-within{box-shadow:0 0 0 3px var(--cu)}
+.figcol{display:flex;flex-direction:column;gap:14px}.figcol .fig{min-height:250px}
+.wmini{display:block;width:100%;text-align:start;border:1px solid rgba(242,194,122,.45);background:rgba(255,255,255,.06);border-radius:14px;padding:12px;cursor:pointer;color:var(--silk)}.wmini:hover{border-color:#f2c27a;background:rgba(255,255,255,.1)}
+.wmh{display:block;font:700 16px Inter,sans-serif;margin:0 2px 10px;color:#f2c27a}.wmh em{font-style:normal}
+.wfigs.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0}.wfigs.mini .mf{display:block;background:var(--chip);border-radius:8px;padding:4px}.wfigs.mini svg{width:100%;height:auto;display:block}
 .fig{position:relative;min-height:340px;display:block;width:100%;border:0;background:none;padding:0;cursor:pointer;color:inherit}.fig .figcta{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);white-space:nowrap;background:var(--cu);color:#1a0f05;font:700 15px Inter,sans-serif;padding:10px 18px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.25)}.fig:hover .figcta{filter:brightness(1.08)}.fig .call{animation:pulse 2.4s ease-in-out infinite}@keyframes pulse{50%{opacity:.55}}@media(prefers-reduced-motion:reduce){.fig .call{animation:none}}
 .wfigs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:4px 0 6px}.wfigs figure{margin:0;background:var(--chip);border-radius:12px;padding:8px}.wfigs svg{width:100%;height:auto;display:block}.wfigs .b{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round}.wfigs .dsh{stroke-dasharray:4 3;opacity:.7}.wfigs .hl{fill:#f2c27a;stroke:#b06a1f;stroke-width:1.5}.wfigs .hl2{fill:rgba(242,194,122,.55);stroke:#b06a1f;stroke-width:2;stroke-dasharray:5 3}.wfigs .hl3{fill:#f2c27a}.wfigs .ln{stroke:#b06a1f;stroke-width:1.6;fill:none}.wfigs .t{font:700 11px Inter,sans-serif;fill:var(--ink)}.wfigs .t.s{font-weight:500;opacity:.8}.wfigs .t.c{font-size:12px}.wfigs .m{font:12px 'JetBrains Mono',monospace;fill:var(--ink)}.wfigs .b2{font-weight:700}.wfigs .bars{fill:var(--ink)}@media(max-width:1000px){.wfigs{grid-template-columns:1fr 1fr}}@media(max-width:760px){.wfigs{grid-template-columns:1fr}.wfigs figure{max-width:360px;width:100%;justify-self:center}}
 .where{margin:10px 0 0;font-size:15px}.where a{color:var(--cu);font-weight:600}.wh{font-size:17px;margin:6px 0 8px}.wl{margin:0 0 12px 18px;padding:0}.dlg .wl{max-height:none;overflow:visible;list-style:disc}.dlg .wl li{display:list-item;border:0;padding:0;margin-bottom:7px;line-height:1.45}.wt{width:100%;border-collapse:collapse;margin-bottom:12px;font-size:14px}.wt td{padding:6px 4px;border-bottom:1px solid var(--line)}.wt td:first-child{font-weight:600;white-space:nowrap;padding-right:12px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
@@ -110,7 +114,7 @@ dialog::backdrop{background:rgba(5,15,10,.55)}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .hint{font-size:14px;color:var(--mute);margin-top:10px}
 .mbtn{order:4;display:none;margin-left:auto;border:1px solid var(--cu);background:transparent;color:var(--silk);font:600 16px Inter,sans-serif;padding:8px 14px;border-radius:8px;min-height:44px;cursor:pointer}
-@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.fig{display:none}.hero .txt{order:1}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.fig,.figcol{display:none}.hero .txt{order:1}
 .mbtn{display:block}nav{display:none;width:100%;flex-direction:column;gap:0;padding:4px 0 8px}header.open nav{display:flex}nav a{padding:12px 4px;border-top:1px solid rgba(255,255,255,.12);font-size:17px}
 #tabs{gap:8px}#tabs .tab{padding:8px 12px}
 .toolbar select,.toolbar .tb-search{width:100%}
@@ -158,7 +162,7 @@ h2{font-size:30px!important}}
 <p class="where"><a href="#" id="whereLnk">Де знайти код плати і модель машини? →</a></p>
 <div class="stats"><div><b id="sKinds">0</b><span>позицій</span></div><div><b id="sPcs">0</b><span>плат на складі</span></div><div><b>НП</b><span>доставка по Україні</span></div></div>
 </div>
-<button class="fig" id="figBtn" type="button" aria-label="Де знайти код плати і модель машини"><svg viewBox="0 0 560 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+<div class="figcol"><button class="wmini" id="wMini" type="button"><span class="wmh">Де знайти код плати і модель машини? <em>→</em></span><span class="wfigs mini" id="wMiniFigs"></span></button><button class="fig" id="figBtn" type="button" aria-label="Де знайти код плати і модель машини"><svg viewBox="0 0 560 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
 <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a6b4c"/><stop offset="1" stop-color="#0a3424"/></linearGradient>
 <g id="cap"><circle r="13" fill="#24303a"/><circle r="13" fill="none" stroke="#8fa3b5" stroke-width="2"/><path d="M-9 -4h18" stroke="#8fa3b5" stroke-width="2"/></g>
 <g id="pad"><circle r="5" fill="#d9a066"/><circle r="2" fill="#0b3a29"/></g></defs>
@@ -182,7 +186,7 @@ h2{font-size:30px!important}}
 <use href="#cap" x="360" y="190"/><use href="#cap" x="360" y="226"/><use href="#cap" x="110" y="270"/>
 <use href="#pad" x="70" y="80"/><use href="#pad" x="70" y="120"/><use href="#pad" x="90" y="330"/><use href="#pad" x="470" y="120"/><use href="#pad" x="440" y="70"/><use href="#pad" x="440" y="280"/>
 <circle cx="48" cy="50" r="9" fill="none" stroke="#d9a066" stroke-width="3"/><circle cx="500" cy="50" r="9" fill="none" stroke="#d9a066" stroke-width="3"/><circle cx="48" cy="332" r="9" fill="none" stroke="#d9a066" stroke-width="3"/><circle cx="500" cy="332" r="9" fill="none" stroke="#d9a066" stroke-width="3"/>
-<g class="call"><circle cx="435" cy="88" r="40" fill="none" stroke="#f2c27a" stroke-width="3" stroke-dasharray="6 5"/><path d="M400 112l-36 26" stroke="#f2c27a" stroke-width="3"/><rect x="250" y="20" width="160" height="30" rx="15" fill="#f2c27a"/><text x="330" y="40" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#1a0f05">Код — на наклейці</text></g></svg><span class="figcta">Де знайти код плати і модель машини? →</span></button>
+<g class="call"><circle cx="435" cy="88" r="40" fill="none" stroke="#f2c27a" stroke-width="3" stroke-dasharray="6 5"/><path d="M400 112l-36 26" stroke="#f2c27a" stroke-width="3"/><rect x="250" y="20" width="160" height="30" rx="15" fill="#f2c27a"/><text x="330" y="40" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#1a0f05">Код — на наклейці</text></g></svg></button></div>
 </div></section>
 
 <section class="band" id="catalog"><div class="wrap">
@@ -449,7 +453,7 @@ function bar(){
   $('cartN').textContent=req.size;$('cartBtn').classList.toggle('empty',!req.size);
   $('barTxt').textContent=`У кошику: ${req.size}`;
 }
-const openWhere=e=>{e&&e.preventDefault();$('whereDlg').showModal()};$('figBtn').addEventListener('click',openWhere);$('whereLnk').addEventListener('click',openWhere);$('whereClose').addEventListener('click',()=>$('whereDlg').close());$('whereZ').addEventListener('click',()=>$('whereDlg').close());$('whereDlg').addEventListener('click',e=>{if(e.target===$('whereDlg'))$('whereDlg').close()});
+const openWhere=e=>{e&&e.preventDefault();$('whereDlg').showModal()};$('wMiniFigs').innerHTML=document.querySelector('#whereDlg .wfigs').innerHTML.replace(/<figure>/g,'<span class="mf">').replace(/<\/figure>/g,'</span>');$('wMini').addEventListener('click',openWhere);$('figBtn').addEventListener('click',openWhere);$('whereLnk').addEventListener('click',openWhere);$('whereClose').addEventListener('click',()=>$('whereDlg').close());$('whereZ').addEventListener('click',()=>$('whereDlg').close());$('whereDlg').addEventListener('click',e=>{if(e.target===$('whereDlg'))$('whereDlg').close()});
 $('tabs').addEventListener('click',e=>{const t=e.target.closest('.tile,.crumb');if(!t)return;const d=t.dataset;
 if(d.r==='c'){cat='all';brand='';ty='';skipB=skipT=false}else if(d.r==='b'){brand='';ty='';skipB=skipT=false}else if(d.r==='t'){ty='';skipT=false}
 else if(d.c){cat=d.c;brand='';ty='';skipB=skipT=false}else if(d.b){if(d.b==='*'){brand='';skipB=true}else brand=d.b;ty='';skipT=false}else if(d.t){if(d.t==='*'){ty='';skipT=true}else ty=d.t}
