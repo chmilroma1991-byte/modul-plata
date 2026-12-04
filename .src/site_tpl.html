@@ -67,7 +67,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px}
 .ph{display:block;margin:-16px -16px 8px;border:0;padding:0;background:var(--chip);cursor:zoom-in;border-radius:12px 12px 0 0;overflow:hidden;aspect-ratio:4/3}.ph img{width:100%;height:100%;object-fit:contain;display:block}
 .nophoto{display:grid;place-items:center;margin:-16px -16px 8px;aspect-ratio:4/3;background:var(--chip);border-radius:12px 12px 0 0;color:var(--mute);font-size:14px;gap:6px;align-content:center}.nophoto .lbl{background:#fff;color:#111;border-radius:6px;padding:12px 16px;box-shadow:0 2px 8px rgba(0,0,0,.15);display:grid;gap:4px;min-width:62%;max-width:88%;text-align:start}.nophoto .lbl b{font:700 20px 'JetBrains Mono',monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nophoto .lbl span{font-size:13px;color:#444}.nophoto .bars{height:18px;background:repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 4px,#111 4px 7px,#fff 7px 9px,#111 9px 10px,#fff 10px 13px);opacity:.85}.nophoto small{font-size:13px}
-#lb{width:min(1000px,calc(100% - 24px))}#lb img{display:block;width:100%;height:auto;max-height:82vh;object-fit:contain;background:#000}#lb .row{padding:12px;margin:0}
+#lb{width:min(1000px,calc(100% - 24px))}#lb .zw{max-height:78vh;overflow:auto;background:#000;touch-action:auto;-webkit-overflow-scrolling:touch}#lb img{display:block;width:100%;height:auto;max-height:78vh;object-fit:contain;cursor:zoom-in;-webkit-touch-callout:default;user-select:auto}#lb img.z{max-height:none;cursor:zoom-out}#lb .row{padding:12px;margin:0;gap:8px;flex-wrap:wrap}
 .item .code{font:700 19px "JetBrains Mono",monospace;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item .what{font-weight:600}
 .item .meta{color:var(--mute);font-size:14px}
@@ -289,7 +289,7 @@ h2{font-size:30px!important}}
 </div></div>
 </div></dialog>
 
-<dialog id="lb"><img id="lbImg" alt=""><div class="row" style="justify-content:space-between;align-items:center"><b class="mono" id="lbCap"></b><button class="btn ghost" id="lbClose">Закрити</button></div></dialog>
+<dialog id="lb"><div class="zw" id="lbZw"><img id="lbImg" alt=""></div><div class="row" style="justify-content:space-between;align-items:center"><b class="mono" id="lbCap"></b><span class="row" style="padding:0"><button class="btn ghost" id="lbOut" aria-label="Зменшити">−</button><button class="btn ghost" id="lbIn" aria-label="Збільшити">+</button><a class="btn ghost" id="lbOpen" target="_blank" rel="noopener" download>Відкрити / зберегти</a><button class="btn ghost" id="lbClose">Закрити</button></span></div></dialog>
 <script>
 {
 const PHONE='066 377 53 46';
@@ -346,7 +346,7 @@ $('brand').addEventListener('change',e=>{brand=e.target.value;shown=24;render()}
 $('q2').addEventListener('input',e=>{q=e.target.value;$('q1').value=q;shown=24;render()});
 $('heroSearch').addEventListener('submit',e=>{e.preventDefault();q=$('q1').value;$('q2').value=q;cat='all';brand='';shown=24;tabs();render();$('q1').blur();setTimeout(()=>window.scrollTo({top:$('catalog').getBoundingClientRect().top+scrollY-64,behavior:'smooth'}),60)});
 $('more').addEventListener('click',()=>{shown+=24;render()});
-$('list').addEventListener('click',e=>{const p=e.target.closest('.ph');if(p){$('lbImg').src=p.dataset.ph;$('lbImg').alt='Плата '+p.dataset.code;$('lbCap').textContent=p.dataset.code;$('lb').showModal();return}const b=e.target.closest('.add');if(!b)return;const id=+b.dataset.id;req.has(id)?req.delete(id):req.add(id);save();render()});
+$('list').addEventListener('click',e=>{const p=e.target.closest('.ph');if(p){$('lbImg').src=p.dataset.ph;$('lbOpen').href=p.dataset.ph;lbZ(1);$('lbImg').alt='Плата '+p.dataset.code;$('lbCap').textContent=p.dataset.code;$('lb').showModal();return}const b=e.target.closest('.add');if(!b)return;const id=+b.dataset.id;req.has(id)?req.delete(id):req.add(id);save();render()});
 function reqText(){
   const lines=[...req].map(i=>items[i]).map(it=>`• ${it.code} — ${FOR[it.cat].toLowerCase()} ${it.brand}${it.kind?', '+it.kind:''}`);
   const n=$('note').value.trim();
@@ -359,6 +359,9 @@ const openReq=()=>{dlgList();{const f=[...req].map(i=>items[i])[0];$('tgReq').hr
 $('openReq').addEventListener('click',openReq);$('cartBtn').addEventListener('click',openReq);
 $('reqList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;req.delete(+b.dataset.id);save();dlgList();render()});
 $('close').addEventListener('click',()=>$('dlg').close());
+let lbK=1;function lbZ(k,cx,cy){const w=$('lbZw'),i=$('lbImg');const fx=cx==null?.5:(w.scrollLeft+cx)/i.offsetWidth,fy=cy==null?.5:(w.scrollTop+cy)/i.offsetHeight;lbK=Math.max(1,Math.min(5,k));i.classList.toggle('z',lbK>1);i.style.width=lbK>1?(lbK*100)+'%':'';i.style.maxWidth=lbK>1?'none':'';requestAnimationFrame(()=>{w.scrollLeft=fx*i.offsetWidth-(cx==null?w.clientWidth/2:cx);w.scrollTop=fy*i.offsetHeight-(cy==null?w.clientHeight/2:cy)})}
+$('lbImg').addEventListener('click',e=>{const r=$('lbZw').getBoundingClientRect();lbZ(lbK>1?1:2.5,e.clientX-r.left,e.clientY-r.top)});
+$('lbIn').addEventListener('click',()=>lbZ(lbK+1));$('lbOut').addEventListener('click',()=>lbZ(lbK-1));
 $('lbClose').addEventListener('click',()=>$('lb').close());
 $('lb').addEventListener('click',e=>{if(e.target.id==='lb')$('lb').close()});
 tabs();render();

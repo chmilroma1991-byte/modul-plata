@@ -55,7 +55,7 @@ for r in d:
     if mdl: rows.append(f'<li>Маркування: {E(mdl)}</li>')
     if fits: rows.append(f'<li>Ставилась у: {E(fits)}</li>')
     if note: rows.append(f'<li>{E(note)}</li>')
-    img=f'<img src="/{E(ph)}" alt="Плата {E(code)}" style="width:100%;max-width:640px;border-radius:12px;display:block;margin:16px 0">' if ph else ''
+    img=f'<a href="/{E(ph)}" target="_blank" title="Відкрити фото в повному розмірі"><img src="/{E(ph)}" alt="Плата {E(code)}" style="width:100%;max-width:640px;border-radius:12px;display:block;margin:16px 0 4px"></a><div style="font-size:13px;color:#888;margin-bottom:12px">Натисніть на фото, щоб відкрити його в повному розмірі (можна збільшити й зберегти)</div>' if ph else ''
     q=E(re.sub(r'\s+',' ',code))
     page=f'''<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{SITE}/p/{slug}.html">
