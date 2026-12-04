@@ -52,7 +52,8 @@ nav a{text-decoration:none;opacity:.85;padding:6px 0}nav a:hover{opacity:1;color
 .search input{flex:1;border:0;background:transparent;font:500 17px Inter,sans-serif;padding:10px 12px;color:#14201b;outline:none}
 .search button{border:0;background:var(--cu);color:#1a0f05;font:700 16px Inter,sans-serif;padding:0 20px;border-radius:7px;min-height:44px;cursor:pointer}
 .search:focus-within{box-shadow:0 0 0 3px var(--cu)}
-.fig{position:relative;min-height:340px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig{position:relative;min-height:340px;display:block;width:100%;border:0;background:none;padding:0;cursor:pointer;color:inherit}.fig .figcta{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);white-space:nowrap;background:var(--cu);color:#1a0f05;font:700 15px Inter,sans-serif;padding:10px 18px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.25)}.fig:hover .figcta{filter:brightness(1.08)}.fig .call{animation:pulse 2.4s ease-in-out infinite}@keyframes pulse{50%{opacity:.55}}@media(prefers-reduced-motion:reduce){.fig .call{animation:none}}
+.where{margin:10px 0 0;font-size:15px}.where a{color:var(--cu);font-weight:600}.wh{font-size:17px;margin:6px 0 8px}.wl{margin:0 0 12px 18px;padding:0}.dlg .wl{max-height:none;overflow:visible;list-style:disc}.dlg .wl li{display:list-item;border:0;padding:0;margin-bottom:7px;line-height:1.45}.wt{width:100%;border-collapse:collapse;margin-bottom:12px;font-size:14px}.wt td{padding:6px 4px;border-bottom:1px solid var(--line)}.wt td:first-child{font-weight:600;white-space:nowrap;padding-right:12px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
 .trace{stroke:var(--cu);stroke-width:3;fill:none;stroke-linecap:round;stroke-dasharray:6 600;animation:run 6s linear infinite}
 @keyframes run{to{stroke-dashoffset:-606}}
 .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0 8px}
@@ -153,9 +154,10 @@ h2{font-size:30px!important}}
 <h1>Плати й двигуни для пральних, сушильних і посудомийних машин</h1>
 <p>Б/в модулі керування, інвертори та індикації — зняті з техніки, перевірені майстром. Шукайте за кодом з наклейки на вашій платі.</p>
 <div class="sbox"><form class="search" id="heroSearch"><input id="q1" type="search" placeholder="Код плати, напр. 9001 048 305" aria-label="Пошук за кодом" role="combobox" aria-controls="sug" aria-expanded="false" autocomplete="off"><button>Знайти</button></form><ul class="sug" id="sug" role="listbox" hidden></ul></div>
+<p class="where"><a href="#" id="whereLnk">Де знайти код плати і модель машини? →</a></p>
 <div class="stats"><div><b id="sKinds">0</b><span>позицій</span></div><div><b id="sPcs">0</b><span>плат на складі</span></div><div><b>НП</b><span>доставка по Україні</span></div></div>
 </div>
-<div class="fig" aria-hidden="true"><svg viewBox="0 0 560 400" preserveAspectRatio="xMidYMid meet">
+<button class="fig" id="figBtn" type="button" aria-label="Де знайти код плати і модель машини"><svg viewBox="0 0 560 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
 <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a6b4c"/><stop offset="1" stop-color="#0a3424"/></linearGradient>
 <g id="cap"><circle r="13" fill="#24303a"/><circle r="13" fill="none" stroke="#8fa3b5" stroke-width="2"/><path d="M-9 -4h18" stroke="#8fa3b5" stroke-width="2"/></g>
 <g id="pad"><circle r="5" fill="#d9a066"/><circle r="2" fill="#0b3a29"/></g></defs>
@@ -179,7 +181,7 @@ h2{font-size:30px!important}}
 <use href="#cap" x="360" y="190"/><use href="#cap" x="360" y="226"/><use href="#cap" x="110" y="270"/>
 <use href="#pad" x="70" y="80"/><use href="#pad" x="70" y="120"/><use href="#pad" x="90" y="330"/><use href="#pad" x="470" y="120"/><use href="#pad" x="440" y="70"/><use href="#pad" x="440" y="280"/>
 <circle cx="48" cy="50" r="9" fill="none" stroke="#d9a066" stroke-width="3"/><circle cx="500" cy="50" r="9" fill="none" stroke="#d9a066" stroke-width="3"/><circle cx="48" cy="332" r="9" fill="none" stroke="#d9a066" stroke-width="3"/><circle cx="500" cy="332" r="9" fill="none" stroke="#d9a066" stroke-width="3"/>
-</svg></div>
+<g class="call"><circle cx="435" cy="88" r="40" fill="none" stroke="#f2c27a" stroke-width="3" stroke-dasharray="6 5"/><path d="M400 112l-36 26" stroke="#f2c27a" stroke-width="3"/><rect x="250" y="20" width="160" height="30" rx="15" fill="#f2c27a"/><text x="330" y="40" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#1a0f05">Код — на наклейці</text></g></svg><span class="figcta">Де знайти код плати і модель машини? →</span></button>
 </div></section>
 
 <section class="band" id="catalog"><div class="wrap">
@@ -277,6 +279,37 @@ h2{font-size:30px!important}}
 <footer><div class="wrap">Модуль — б/в плати для побутової техніки. Наявність оновлюється вручну, перед оплатою уточнюйте.<br>Продавець: ФОП Чміль Роман Миколайович, Ківерці, Волинська обл. Тел. 066 377 53 46.<br>Реквізити для оплати надсилаємо у Viber після підтвердження наявності.</div></footer>
 
 <div class="bar" id="bar" role="status"><span id="barTxt"></span><button id="openReq">Оформити</button></div>
+<dialog id="whereDlg"><div class="dlg">
+<h2>Де знайти код плати і модель машини</h2>
+<p class="meta" style="margin-bottom:14px">Перед тим як знімати кришки, вимкніть машину з розетки.</p>
+<div class="dcols"><div>
+<h3 class="wh">1. Модель машини — на табличці</h3>
+<ul class="wl">
+<li><b>Пральна:</b> на обідку люка або на внутрішньому боці дверцят люка. У старіших машинах — на задній стінці.</li>
+<li><b>Сушильна:</b> на обідку люка або на дверцятах.</li>
+<li><b>Посудомийна:</b> відчиніть дверцята — табличка на торці дверцят, зверху або збоку.</li>
+<li><b>Bosch / Siemens / Neff:</b> потрібні рядки <b>E-Nr.</b> (напр. SMV46KX01E/01) і <b>FD</b> (4 цифри).</li>
+</ul>
+<h3 class="wh">2. Код плати — на наклейці на модулі</h3>
+<ul class="wl">
+<li><b>Пральна і сушильна:</b> зніміть верхню кришку (2 гвинти ззаду). Плата — за панеллю керування. У деяких Bosch/Siemens та AEG силовий модуль стоїть унизу.</li>
+<li><b>Посудомийна Bosch/Siemens:</b> модуль унизу, під ванною. Доступ — знявши нижню планку під дверцятами або поклавши машину на спину.</li>
+<li>Сфотографуйте всі наклейки на платі — нам краще більше, ніж менше.</li>
+</ul>
+</div><div>
+<h3 class="wh">Як виглядає код у різних марок</h3>
+<table class="wt"><tr><td>Bosch / Siemens</td><td class="mono">9000 727 502, 9001 140 272</td></tr>
+<tr><td>Samsung</td><td class="mono">DC92-01879F, DC94-07411A</td></tr>
+<tr><td>LG</td><td class="mono">EBR79583458, 6871ER1081H</td></tr>
+<tr><td>Miele</td><td class="mono">EDPL122-B, ELP265, EW171</td></tr>
+<tr><td>AEG / Electrolux</td><td class="mono">A02857920, EMC14EV0</td></tr>
+<tr><td>Beko</td><td class="mono">2849540300, 1923102000</td></tr>
+<tr><td>Candy</td><td class="mono">41043574</td></tr></table>
+<h3 class="wh">Не знайшли?</h3>
+<p>Надішліть фото таблички з моделлю — майстер сам підбере плату. Телефон / Viber: <a href="tel:+380663775346"><b>066 377 53 46</b></a></p>
+</div></div>
+<div class="row" style="justify-content:flex-end;margin-top:14px"><a class="btn ghost" href="#zapyt" id="whereZ">Надіслати запит</a><button class="btn" id="whereClose">Зрозуміло</button></div>
+</div></dialog>
 <dialog id="dlg"><div class="dlg">
 <div class="dcols"><div>
 <h2>Ваш кошик</h2>
@@ -369,6 +402,7 @@ function bar(){
   $('cartN').textContent=req.size;$('cartBtn').classList.toggle('empty',!req.size);
   $('barTxt').textContent=`У кошику: ${req.size}`;
 }
+const openWhere=e=>{e&&e.preventDefault();$('whereDlg').showModal()};$('figBtn').addEventListener('click',openWhere);$('whereLnk').addEventListener('click',openWhere);$('whereClose').addEventListener('click',()=>$('whereDlg').close());$('whereZ').addEventListener('click',()=>$('whereDlg').close());$('whereDlg').addEventListener('click',e=>{if(e.target===$('whereDlg'))$('whereDlg').close()});
 $('tabs').addEventListener('click',e=>{const t=e.target.closest('.tile,.crumb');if(!t)return;const d=t.dataset;
 if(d.r==='c'){cat='all';brand='';ty='';skipB=skipT=false}else if(d.r==='b'){brand='';ty='';skipB=skipT=false}else if(d.r==='t'){ty='';skipT=false}
 else if(d.c){cat=d.c;brand='';ty='';skipB=skipT=false}else if(d.b){if(d.b==='*'){brand='';skipB=true}else brand=d.b;ty='';skipT=false}else if(d.t){if(d.t==='*'){ty='';skipT=true}else ty=d.t}
