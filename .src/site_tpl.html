@@ -56,6 +56,10 @@ nav a{text-decoration:none;opacity:.85;padding:6px 0}nav a:hover{opacity:1;color
 .trace{stroke:var(--cu);stroke-width:3;fill:none;stroke-linecap:round;stroke-dasharray:6 600;animation:run 6s linear infinite}
 @keyframes run{to{stroke-dashoffset:-606}}
 .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0 8px}
+.crumbs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.crumb{border:1px solid var(--pcb);background:var(--pcb);color:var(--silk);font:600 15px Inter,sans-serif;padding:9px 14px;border-radius:999px;cursor:pointer;min-height:42px}.crumb b{opacity:.75;margin-inline-start:6px}
+.stepH{font:700 18px Inter,sans-serif;margin:2px 0 10px}.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-bottom:16px}
+.tile{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:start;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 16px Inter,sans-serif;padding:14px 16px;border-radius:12px;cursor:pointer;min-height:58px}.tile:hover{border-color:var(--cu)}.tile small{color:var(--mute);font-weight:500}
+@media(max-width:760px){.tiles{grid-template-columns:1fr 1fr}.tile{font-size:15px;padding:12px}}
 .tab{border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Inter,sans-serif;padding:10px 16px;border-radius:999px;cursor:pointer;min-height:44px}
 .tab[aria-pressed=true]{background:var(--pcb);border-color:var(--pcb);color:var(--silk)}
 .tab small{opacity:.7;font-weight:500;margin-inline-start:4px}
@@ -177,8 +181,8 @@ h2{font-size:30px!important}}
 </div></section>
 
 <section class="band" id="catalog"><div class="wrap">
-<h2 style="font-size:36px">Каталог плат</h2>
-<div class="toolbar" id="tabs"></div>
+<h2 style="font-size:36px;margin-bottom:16px">Каталог плат</h2>
+<div id="tabs"></div>
 <div class="toolbar brands" id="brands" hidden></div><div class="toolbar brands" id="types" hidden></div>
 <div id="motorHelp" hidden style="margin:0 0 18px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--card)">
 <h3 style="font-size:20px;margin-bottom:8px">Як міряємо двигун</h3>
@@ -312,20 +316,30 @@ $('sKinds').textContent=items.length;
 $('sPcs').textContent=items.reduce((a,b)=>a+b.qty,0);
 $('phone').textContent=PHONE||'Номер з’явиться найближчим часом';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let skipB=false,skipT=false;
 function tabs(){
-  const n=c=>items.filter(i=>c==='all'||i.cat===c).length;
-  $('tabs').innerHTML=['all','wash','dry','dish','motor'].map(c=>`<button class="tab" data-c="${c}" aria-pressed="${c===cat}">${c==='all'?'Усі':(matchMedia('(max-width:760px)').matches?SH[c]:CAT[c])}<small>${n(c)}</small></button>`).join('');
-  const bs=[...new Set(items.filter(i=>cat==='all'||i.cat===cat).map(i=>i.brand))].sort();
-  if(!bs.includes(brand))brand='';
+  const inC=i=>cat==='all'||i.cat===cat, inB=i=>inC(i)&&(!brand||i.brand===brand);
+  const bs=[...new Set(items.filter(inC).map(i=>i.brand))].sort();
+  if(brand&&!bs.includes(brand))brand='';
   $('brand').innerHTML='<option value="">Усі виробники</option>'+bs.map(b=>`<option${b===brand?' selected':''}>${esc(b)}</option>`).join('');
-  const nb=b=>items.filter(i=>(cat==='all'||i.cat===cat)&&(!b||i.brand===b)).length;
-  $('brands').hidden=cat==='all';
-  $('brands').innerHTML=cat==='all'?'':[''].concat(bs).map(b=>`<button class="bchip" data-b="${esc(b)}" aria-pressed="${b===brand}">${b?esc(b):'Усі марки'}<small>${nb(b)}</small></button>`).join('');
-  const base=items.filter(i=>(cat==='all'||i.cat===cat)&&(!brand||i.brand===brand)&&i.ty);
+  const base=items.filter(i=>inB(i)&&i.ty);
   const ts=Object.keys(TY).filter(t=>base.some(i=>i.ty===t));
-  if(!ts.includes(ty))ty='';
-  $('types').hidden=cat==='motor'||ts.length<2;
-  $('types').innerHTML=$('types').hidden?'':[''].concat(ts).map(t=>`<button class="bchip" data-t="${t}" aria-pressed="${t===ty}">${t?TY[t]:'Усі типи'}<small>${t?base.filter(i=>i.ty===t).length:base.length}</small></button>`).join('');
+  if(ty&&!ts.includes(ty))ty='';
+  const cr=[];
+  if(cat!=='all')cr.push(['c',CAT[cat]]);
+  if(cat!=='all'&&(brand||skipB))cr.push(['b',brand||'Усі марки']);
+  if(cat!=='all'&&(brand||skipB)&&(ty||skipT))cr.push(['t',ty?TY[ty]:'Усі типи']);
+  const tile=(d,v,label,n)=>`<button class="tile" data-${d}="${esc(v)}"><span>${label}</span><small>${n}</small></button>`;
+  let st='';
+  if(cat==='all'){
+    st='<div class="stepH">1. Оберіть техніку</div><div class="tiles">'+['wash','dry','dish','motor'].map(c=>tile('c',c,CAT[c],items.filter(i=>i.cat===c).length)).join('')+'</div>';
+  }else if(!brand&&!skipB&&bs.length>1){
+    st='<div class="stepH">2. Оберіть марку</div><div class="tiles">'+bs.map(b=>tile('b',b,esc(b),items.filter(i=>inC(i)&&i.brand===b).length)).join('')+tile('b','*','Усі марки',items.filter(inC).length)+'</div>';
+  }else if(!ty&&!skipT&&ts.length>1&&cat!=='motor'){
+    st='<div class="stepH">3. Оберіть тип плати</div><div class="tiles">'+ts.map(t=>tile('t',t,TY[t],base.filter(i=>i.ty===t).length)).join('')+tile('t','*','Усі типи',base.length)+'</div>';
+  }
+  $('tabs').innerHTML=(cr.length?'<div class="crumbs">'+cr.map(([k,l])=>`<button class="crumb" data-r="${k}" title="Змінити">${esc(l)} <b>✕</b></button>`).join('')+'</div>':'')+st;
+  $('brands').hidden=true;$('types').hidden=true;
 }
 function what(it){
   if(it.cat==='motor')return `Двигун для пральної машини ${esc(it.brand)} · ${esc(it.model)}`;
@@ -348,10 +362,13 @@ function bar(){
   $('cartN').textContent=req.size;$('cartBtn').classList.toggle('empty',!req.size);
   $('barTxt').textContent=`У кошику: ${req.size}`;
 }
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;cat=b.dataset.c;shown=24;tabs();render()});
+$('tabs').addEventListener('click',e=>{const t=e.target.closest('.tile,.crumb');if(!t)return;const d=t.dataset;
+if(d.r==='c'){cat='all';brand='';ty='';skipB=skipT=false}else if(d.r==='b'){brand='';ty='';skipB=skipT=false}else if(d.r==='t'){ty='';skipT=false}
+else if(d.c){cat=d.c;brand='';ty='';skipB=skipT=false}else if(d.b){if(d.b==='*'){brand='';skipB=true}else brand=d.b;ty='';skipT=false}else if(d.t){if(d.t==='*'){ty='';skipT=true}else ty=d.t}
+shown=24;tabs();render();const c=$('catalog');if(c.getBoundingClientRect().top<0)c.scrollIntoView({behavior:'smooth'})});
 $('brand').addEventListener('change',e=>{brand=e.target.value;shown=24;render()});
 $('q2').addEventListener('input',e=>{q=e.target.value;$('q1').value=q;shown=24;render()});
-$('heroSearch').addEventListener('submit',e=>{e.preventDefault();q=$('q1').value;$('q2').value=q;cat='all';brand='';shown=24;tabs();render();$('q1').blur();setTimeout(()=>window.scrollTo({top:$('catalog').getBoundingClientRect().top+scrollY-64,behavior:'smooth'}),60)});
+$('heroSearch').addEventListener('submit',e=>{e.preventDefault();q=$('q1').value;$('q2').value=q;cat='all';brand='';ty='';skipB=skipT=false;shown=24;tabs();render();$('q1').blur();setTimeout(()=>window.scrollTo({top:$('catalog').getBoundingClientRect().top+scrollY-64,behavior:'smooth'}),60)});
 $('more').addEventListener('click',()=>{shown+=24;render()});
 $('list').addEventListener('click',e=>{const p=e.target.closest('.ph');if(p){$('lbImg').src=p.dataset.ph;$('lbOpen').href=p.dataset.ph;lbZ(1);$('lbImg').alt='Плата '+p.dataset.code;$('lbCap').textContent=p.dataset.code;$('lb').showModal();return}const b=e.target.closest('.add');if(!b)return;const id=+b.dataset.id;req.has(id)?req.delete(id):req.add(id);save();render()});
 function reqText(){
@@ -379,7 +396,7 @@ function codes(){const nq=norm($('cq').value);let any=0;
 $('cq').addEventListener('input',codes);
 $('cgs').addEventListener('click',e=>{const b=e.target.closest('.go');if(!b)return;const g=CG[+b.dataset.g];cat=g.cat;brand=g.brand;q='';$('q1').value='';$('q2').value='';shown=24;tabs();render();$('catalog').scrollIntoView()});
 codes();
-{const u=new URLSearchParams(location.search).get('q');if(u){q=u;$('q1').value=u;$('q2').value=u;cat='all';brand='';shown=24;tabs();render();setTimeout(()=>$('catalog').scrollIntoView(),100)}}
+{const u=new URLSearchParams(location.search).get('q');if(u){q=u;$('q1').value=u;$('q2').value=u;cat='all';brand='';ty='';skipB=skipT=false;shown=24;tabs();render();setTimeout(()=>$('catalog').scrollIntoView(),100)}}
 async function sendZ(data,msgEl,btn){
  const digits=(data.phone||'').replace(/\D/g,'');
  if(digits.length<10){msgEl.textContent='Вкажіть номер телефону, щоб майстер міг з вами зв\'язатися.';return false}
