@@ -53,7 +53,7 @@ nav a{text-decoration:none;opacity:.85;padding:6px 0}nav a:hover{opacity:1;color
 .search button{border:0;background:var(--cu);color:#1a0f05;font:700 16px Inter,sans-serif;padding:0 20px;border-radius:7px;min-height:44px;cursor:pointer}
 .search:focus-within{box-shadow:0 0 0 3px var(--cu)}
 .fig{position:relative;min-height:340px;display:block;width:100%;border:0;background:none;padding:0;cursor:pointer;color:inherit}.fig .figcta{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);white-space:nowrap;background:var(--cu);color:#1a0f05;font:700 15px Inter,sans-serif;padding:10px 18px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.25)}.fig:hover .figcta{filter:brightness(1.08)}.fig .call{animation:pulse 2.4s ease-in-out infinite}@keyframes pulse{50%{opacity:.55}}@media(prefers-reduced-motion:reduce){.fig .call{animation:none}}
-.wfigs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:4px 0 6px}.wfigs figure{margin:0;background:var(--chip);border-radius:12px;padding:8px}.wfigs svg{width:100%;height:auto;display:block}.wfigs .b{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round}.wfigs .dsh{stroke-dasharray:4 3;opacity:.7}.wfigs .hl{fill:#f2c27a;stroke:#b06a1f;stroke-width:1.5}.wfigs .hl2{fill:rgba(242,194,122,.55);stroke:#b06a1f;stroke-width:2;stroke-dasharray:5 3}.wfigs .hl3{fill:#f2c27a}.wfigs .ln{stroke:#b06a1f;stroke-width:1.6;fill:none}.wfigs .t{font:700 11px Inter,sans-serif;fill:var(--ink)}.wfigs .t.s{font-weight:500;opacity:.8}.wfigs .t.c{font-size:12px}.wfigs .m{font:12px 'JetBrains Mono',monospace;fill:var(--ink)}.wfigs .b2{font-weight:700}.wfigs .bars{fill:var(--ink)}@media(max-width:760px){.wfigs{grid-template-columns:1fr}.wfigs figure{max-width:360px;width:100%;justify-self:center}}
+.wfigs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:4px 0 6px}.wfigs figure{margin:0;background:var(--chip);border-radius:12px;padding:8px}.wfigs svg{width:100%;height:auto;display:block}.wfigs .b{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round}.wfigs .dsh{stroke-dasharray:4 3;opacity:.7}.wfigs .hl{fill:#f2c27a;stroke:#b06a1f;stroke-width:1.5}.wfigs .hl2{fill:rgba(242,194,122,.55);stroke:#b06a1f;stroke-width:2;stroke-dasharray:5 3}.wfigs .hl3{fill:#f2c27a}.wfigs .ln{stroke:#b06a1f;stroke-width:1.6;fill:none}.wfigs .t{font:700 11px Inter,sans-serif;fill:var(--ink)}.wfigs .t.s{font-weight:500;opacity:.8}.wfigs .t.c{font-size:12px}.wfigs .m{font:12px 'JetBrains Mono',monospace;fill:var(--ink)}.wfigs .b2{font-weight:700}.wfigs .bars{fill:var(--ink)}@media(max-width:1000px){.wfigs{grid-template-columns:1fr 1fr}}@media(max-width:760px){.wfigs{grid-template-columns:1fr}.wfigs figure{max-width:360px;width:100%;justify-self:center}}
 .where{margin:10px 0 0;font-size:15px}.where a{color:var(--cu);font-weight:600}.wh{font-size:17px;margin:6px 0 8px}.wl{margin:0 0 12px 18px;padding:0}.dlg .wl{max-height:none;overflow:visible;list-style:disc}.dlg .wl li{display:list-item;border:0;padding:0;margin-bottom:7px;line-height:1.45}.wt{width:100%;border-collapse:collapse;margin-bottom:12px;font-size:14px}.wt td{padding:6px 4px;border-bottom:1px solid var(--line)}.wt td:first-child{font-weight:600;white-space:nowrap;padding-right:12px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
 .trace{stroke:var(--cu);stroke-width:3;fill:none;stroke-linecap:round;stroke-dasharray:6 600;animation:run 6s linear infinite}
 @keyframes run{to{stroke-dashoffset:-606}}
@@ -284,17 +284,27 @@ h2{font-size:30px!important}}
 <h2>Де знайти код плати і модель машини</h2>
 <div class="wfigs">
 <figure><svg viewBox="0 0 232 230" aria-hidden="true">
-<rect x="20" y="30" width="110" height="168" rx="8" class="b"/>
-<path d="M20 62h110" class="b"/><rect x="28" y="40" width="30" height="14" rx="3" class="b"/><circle cx="114" cy="47" r="6" class="b"/>
-<rect x="14" y="10" width="122" height="13" rx="4" class="b dsh"/>
-<rect x="62" y="40" width="40" height="14" rx="2" class="hl2"/>
-<circle cx="75" cy="126" r="38" class="b"/><circle cx="75" cy="126" r="28" class="b"/>
-<rect x="92" y="93" width="20" height="11" rx="2" transform="rotate(35 102 98)" class="hl"/>
-<rect x="34" y="180" width="38" height="11" rx="2" class="b dsh"/>
-<path d="M102 47l36-12" class="ln"/><text x="140" y="30" class="t">Плата</text><text x="140" y="42" class="t s">під кришкою</text>
-<path d="M112 100l26-6" class="ln"/><text x="140" y="90" class="t">Табличка</text><text x="140" y="102" class="t s">на обідку люка</text>
-<path d="M72 186l66-4" class="ln"/><text x="140" y="176" class="t s">Bosch, AEG:</text><text x="140" y="188" class="t s">модуль буває</text><text x="140" y="200" class="t s">внизу</text>
-<text x="110" y="224" class="t c" text-anchor="middle">Пральна / сушильна</text></svg></figure>
+<rect x="56" y="30" width="110" height="168" rx="8" class="b"/>
+<path d="M56 62h110" class="b"/><rect x="64" y="40" width="30" height="14" rx="3" class="b"/><circle cx="150" cy="47" r="6" class="b"/>
+<rect x="50" y="10" width="122" height="13" rx="4" class="b dsh"/>
+<rect x="98" y="40" width="40" height="14" rx="2" class="hl2"/>
+<circle cx="111" cy="126" r="38" class="b"/><circle cx="111" cy="126" r="30" class="b" style="fill:var(--card)"/>
+<ellipse cx="38" cy="126" rx="14" ry="38" class="b"/><path d="M52 116h21M52 136h21" class="b"/>
+<rect x="100" y="91" width="22" height="9" rx="2" class="hl"/><rect x="31" y="92" width="14" height="10" rx="2" class="hl"/>
+<path d="M138 47l34-22" class="ln"/><text x="174" y="14" class="t">Плата</text><text x="174" y="26" class="t s">під</text><text x="174" y="38" class="t s">кришкою</text>
+<path d="M122 95l47 8" class="ln"/><text x="171" y="102" class="t">Табличка</text><text x="171" y="114" class="t s">за люком,</text><text x="171" y="126" class="t s">зверху</text><path d="M38 92V80" class="ln"/><text x="4" y="76" class="t s">або на люку</text>
+<text x="116" y="216" class="t c" text-anchor="middle">Пральна (люк відчинений)</text><text x="116" y="228" class="t s" text-anchor="middle">плата — під верхньою кришкою</text></svg></figure>
+<figure><svg viewBox="0 0 232 230" aria-hidden="true">
+<rect x="56" y="30" width="110" height="168" rx="8" class="b"/>
+<path d="M56 62h110" class="b"/><rect x="64" y="40" width="30" height="14" rx="3" class="b"/><circle cx="150" cy="47" r="6" class="b"/>
+<rect x="50" y="10" width="122" height="13" rx="4" class="b dsh"/>
+<rect x="98" y="40" width="40" height="14" rx="2" class="hl2"/>
+<circle cx="111" cy="126" r="38" class="b"/><circle cx="111" cy="126" r="30" class="b" style="fill:var(--card)"/>
+<ellipse cx="38" cy="126" rx="14" ry="38" class="b"/><path d="M52 116h21M52 136h21" class="b"/>
+<rect x="100" y="152" width="22" height="9" rx="2" class="hl"/>
+<path d="M138 47l34-22" class="ln"/><text x="174" y="14" class="t">Плата</text><text x="174" y="26" class="t s">під</text><text x="174" y="38" class="t s">кришкою</text>
+<path d="M122 157l47 6" class="ln"/><text x="171" y="162" class="t">Табличка</text><text x="171" y="174" class="t s">за люком,</text><text x="171" y="186" class="t s">знизу</text>
+<text x="116" y="216" class="t c" text-anchor="middle">Сушильна (люк відчинений)</text><text x="116" y="228" class="t s" text-anchor="middle">плата — під верхньою кришкою</text></svg></figure>
 <figure><svg viewBox="0 0 232 230" aria-hidden="true">
 <rect x="96" y="20" width="110" height="170" rx="6" class="b"/>
 <rect x="104" y="28" width="94" height="124" rx="4" class="b"/><path d="M110 62h82M110 96h82" class="b"/>
@@ -322,14 +332,14 @@ h2{font-size:30px!important}}
 <div class="dcols"><div>
 <h3 class="wh">1. Модель машини — на табличці</h3>
 <ul class="wl">
-<li><b>Пральна:</b> на обідку люка або на внутрішньому боці дверцят люка. У старіших машинах — на задній стінці.</li>
-<li><b>Сушильна:</b> на обідку люка або на дверцятах.</li>
+<li><b>Пральна:</b> відчиніть люк — табличка за люком, зверху на обідку, або на самому люку.</li>
+<li><b>Сушильна:</b> відчиніть люк — табличка за люком, знизу.</li>
 <li><b>Посудомийна:</b> відчиніть дверцята — табличка на торці дверцят, зверху або збоку.</li>
 <li><b>Bosch / Siemens / Neff:</b> потрібні рядки <b>E-Nr.</b> (напр. SMV46KX01E/01) і <b>FD</b> (4 цифри).</li>
 </ul>
 <h3 class="wh">2. Код плати — на наклейці на модулі</h3>
 <ul class="wl">
-<li><b>Пральна і сушильна:</b> зніміть верхню кришку (2 гвинти ззаду). Плата — за панеллю керування. У деяких Bosch/Siemens та AEG силовий модуль стоїть унизу.</li>
+<li><b>Пральна і сушильна:</b> зніміть верхню кришку (2 гвинти ззаду). Плата — за панеллю керування.</li>
 <li><b>Посудомийна Bosch/Siemens:</b> модуль унизу, під ванною. Доступ — знявши нижню планку під дверцятами або поклавши машину на спину.</li>
 <li>Сфотографуйте всі наклейки на платі — нам краще більше, ніж менше.</li>
 </ul>
