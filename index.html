@@ -422,9 +422,10 @@ items.sort((a,b)=>(b.ph?1:0)-(a.ph?1:0));items.forEach((it,i)=>it.id=i);
 const norm=s=>s.toLowerCase().replace(/[\s\-_.\/]/g,'');
 const TY={main:'Main / силові',ind:'Індикації',kit:'Комплекти'};
 items.forEach(it=>{const t=(it.kind+' '+it.model+' '+it.code).toLowerCase();it.ty=it.cat==='motor'?'':(/\+|комплект/.test(it.code+' '+it.model.toLowerCase())?'kit':/індикац|дисплей/.test(t)?'ind':'main')});
+items.forEach(it=>{const m=(it.code+' '+it.model+' '+it.note).match(/Serie\s?(\d)|iQ\s?(\d00)|(HomeProfessional)/i);it.ser=m?(m[1]?'Serie '+m[1]:m[2]?'iQ'+m[2]:'HomeProfessional'):''});
 items.forEach(it=>it.key=norm([it.seen,it.code,it.brand,it.kind,it.model,it.note,it.fits,CAT[it.cat]].join(' ')));
 const $=id=>document.getElementById(id);
-let cat='all',brand='',ty='',q='',shown=24;
+let cat='all',brand='',ty='',ser='',q='',shown=24;
 let req=new Set();
 try{(JSON.parse(localStorage.getItem('req')||'[]')).forEach(c=>{const it=items.find(x=>x.code===c);if(it)req.add(it.id)})}catch(e){}
 const save=()=>{try{localStorage.setItem('req',JSON.stringify([...req].map(i=>items[i].code)))}catch(e){}};
@@ -437,7 +438,7 @@ wash:'<svg viewBox="0 0 48 48"><rect x="8" y="4" width="32" height="40" rx="4"/>
 dry:'<svg viewBox="0 0 48 48"><rect x="8" y="4" width="32" height="40" rx="4"/><path d="M8 13h32"/><circle cx="14" cy="8.5" r="1.4"/><path d="M30 8.5h6"/><circle cx="24" cy="28" r="10"/><path d="M20 24c-1.5 1.5 1.5 3 0 4.5s1.5 3 0 4.5M24 23c-1.5 1.5 1.5 3 0 4.5s1.5 3 0 4.5M28 24c-1.5 1.5 1.5 3 0 4.5s1.5 3 0 4.5"/></svg>',
 dish:'<svg viewBox="0 0 48 48"><rect x="8" y="4" width="32" height="40" rx="4"/><path d="M8 12h32"/><path d="M13 8h10"/><circle cx="34" cy="8" r="1.4"/><path d="M12 22h24M12 33h24"/><path d="M16 22v-4M20 22v-5M24 22v-4M28 22v-5M32 22v-4"/><path d="M15 33c0-3 3-5 6-5M24 33c0-3 3-5 6-5"/><path d="M21 16h6"/></svg>',
 motor:'<svg viewBox="0 0 48 48"><rect x="15" y="12" width="24" height="24" rx="5"/><path d="M15 17h-3v14h3"/><path d="M12 24H8"/><rect x="3" y="17" width="5" height="14" rx="1.5"/><path d="M3 21h5M3 24h5M3 27h5"/><path d="M21 12V8h8v4M21 36v4h8v-4"/><path d="M21 19v10M26 19v10M31 19v10"/><rect x="39" y="20" width="5" height="8" rx="1"/></svg>'};
-let skipB=false,skipT=false;
+let skipB=false,skipT=false,skipS=false;
 function tabs(){
   const inC=i=>cat==='all'||i.cat===cat, inB=i=>inC(i)&&(!brand||i.brand===brand);
   const bs=[...new Set(items.filter(inC).map(i=>i.brand))].sort();
@@ -450,6 +451,9 @@ function tabs(){
   if(cat!=='all')cr.push(['c',CAT[cat]]);
   if(cat!=='all'&&(brand||skipB))cr.push(['b',brand||'Усі марки']);
   if(cat!=='all'&&(brand||skipB)&&(ty||skipT))cr.push(['t',ty?TY[ty]:'Усі типи']);
+  const bt=base.filter(i=>!ty||i.ty===ty);const ss=[...new Set(bt.map(i=>i.ser).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
+  if(ser&&!ss.includes(ser)&&ser!=='-')ser='';
+  if(ser||skipS)cr.push(['s',ser==='-'?'Інші':ser||'Усі серії']);
   const tile=(d,v,label,n,ic)=>`<button class="tile${ic?' big':''}" data-${d}="${esc(v)}">${ic?`<i class="ico">${ic}</i>`:''}<span>${label}</span><small>${n}</small></button>`;
   let st='';
   if(cat==='all'){
@@ -458,6 +462,9 @@ function tabs(){
     st='<div class="stepH">2. Оберіть марку</div><div class="tiles">'+bs.map(b=>tile('b',b,esc(b),items.filter(i=>inC(i)&&i.brand===b).length)).join('')+tile('b','*','Усі марки',items.filter(inC).length)+'</div>';
   }else if(!ty&&!skipT&&ts.length>1&&cat!=='motor'){
     st='<div class="stepH">3. Оберіть тип плати</div><div class="tiles">'+ts.map(t=>tile('t',t,TY[t],base.filter(i=>i.ty===t).length)).join('')+tile('t','*','Усі типи',base.length)+'</div>';
+  }else if(brand&&(ty||skipT)&&!ser&&!skipS&&ss.length>1){
+    const oth=bt.filter(i=>!i.ser).length;
+    st='<div class="stepH">4. Оберіть серію</div><div class="tiles">'+ss.map(x=>tile('s',x,x,bt.filter(i=>i.ser===x).length)).join('')+(oth?tile('s','-','Інші',oth):'')+tile('s','*','Усі серії',bt.length)+'</div>';
   }
   $('tabs').innerHTML=(cr.length?'<div class="crumbs">'+cr.map(([k,l])=>`<button class="crumb" data-r="${k}" title="Змінити">${esc(l)} <b>✕</b></button>`).join('')+'</div>':'')+st;
   $('brands').hidden=true;$('types').hidden=true;
@@ -469,7 +476,7 @@ function what(it){
 }
 function render(){
   const nq=norm(q);
-  const f=items.filter(i=>(cat==='all'||i.cat===cat)&&(!brand||i.brand===brand)&&(!ty||i.ty===ty)&&(!nq||i.key.includes(nq)));
+  const f=items.filter(i=>(cat==='all'||i.cat===cat)&&(!brand||i.brand===brand)&&(!ty||i.ty===ty)&&(!ser||(ser==='-'?!i.ser:i.ser===ser))&&(!nq||i.key.includes(nq)));
   $('count').textContent=f.length?`Знайдено: ${f.length}`:'Нічого не знайдено';
   $('list').innerHTML=f.length?f.slice(0,shown).map(it=>{
     const m=it.cat==='motor'?[it.note?'Маркування: '+it.note:'','Б/в. Розміри в см — див. схему вище'].filter(Boolean).join(' · '):[it.model&&it.kind?it.model:(/^(ревізія|платформа)/.test(it.model)?it.model:''),it.note].filter(Boolean).join(' · ');
@@ -485,12 +492,12 @@ function bar(){
 }
 const openWhere=e=>{e&&e.preventDefault();$('whereDlg').showModal()};$('wMiniFigs').innerHTML=document.querySelector('#whereDlg .wfigs').innerHTML.replace(/<figure>/g,'<span class="mf">').replace(/<\/figure>/g,'</span>');$('wMini').addEventListener('click',openWhere);$('figBtn').addEventListener('click',openWhere);$('whereLnk').addEventListener('click',openWhere);$('whereClose').addEventListener('click',()=>$('whereDlg').close());$('whereZ').addEventListener('click',()=>$('whereDlg').close());$('whereDlg').addEventListener('click',e=>{if(e.target===$('whereDlg'))$('whereDlg').close()});
 $('tabs').addEventListener('click',e=>{const t=e.target.closest('.tile,.crumb');if(!t)return;const d=t.dataset;
-if(d.r==='c'){cat='all';brand='';ty='';skipB=skipT=false}else if(d.r==='b'){brand='';ty='';skipB=skipT=false}else if(d.r==='t'){ty='';skipT=false}
-else if(d.c){cat=d.c;brand='';ty='';skipB=skipT=false}else if(d.b){if(d.b==='*'){brand='';skipB=true}else brand=d.b;ty='';skipT=false}else if(d.t){if(d.t==='*'){ty='';skipT=true}else ty=d.t}
+if(d.r==='c'){cat='all';brand='';ty='';ser='';skipB=skipT=skipS=false}else if(d.r==='b'){brand='';ty='';ser='';skipB=skipT=skipS=false}else if(d.r==='t'){ty='';ser='';skipT=skipS=false}else if(d.r==='s'){ser='';skipS=false}
+else if(d.c){cat=d.c;brand='';ty='';ser='';skipB=skipT=skipS=false}else if(d.b){if(d.b==='*'){brand='';skipB=true}else brand=d.b;ty='';ser='';skipT=skipS=false}else if(d.t){if(d.t==='*'){ty='';skipT=true}else ty=d.t;ser='';skipS=false}else if(d.s){if(d.s==='*'){ser='';skipS=true}else ser=d.s}
 shown=24;tabs();render();const c=$('catalog');if(c.getBoundingClientRect().top<0)c.scrollIntoView({behavior:'smooth'})});
 $('brand').addEventListener('change',e=>{brand=e.target.value;shown=24;render()});
 $('q2').addEventListener('input',e=>{q=e.target.value;$('q1').value=q;shown=24;render()});
-$('heroSearch').addEventListener('submit',e=>{e.preventDefault();q=$('q1').value;$('q2').value=q;cat='all';brand='';ty='';skipB=skipT=false;shown=24;tabs();render();$('q1').blur();setTimeout(()=>window.scrollTo({top:$('catalog').getBoundingClientRect().top+scrollY-64,behavior:'smooth'}),60)});
+$('heroSearch').addEventListener('submit',e=>{e.preventDefault();q=$('q1').value;$('q2').value=q;cat='all';brand='';ty='';ser='';skipB=skipT=skipS=false;shown=24;tabs();render();$('q1').blur();setTimeout(()=>window.scrollTo({top:$('catalog').getBoundingClientRect().top+scrollY-64,behavior:'smooth'}),60)});
 $('more').addEventListener('click',()=>{shown+=24;render()});
 $('list').addEventListener('click',e=>{const p=e.target.closest('.ph');if(p){$('lbImg').src=p.dataset.ph;$('lbOpen').href=p.dataset.ph;lbZ(1);$('lbImg').alt='Плата '+p.dataset.code;$('lbCap').textContent=p.dataset.code;$('lb').showModal();return}const b=e.target.closest('.add');if(!b)return;const id=+b.dataset.id;req.has(id)?req.delete(id):req.add(id);save();render()});
 function reqText(){
@@ -518,7 +525,7 @@ function codes(){const nq=norm($('cq').value);let any=0;
 $('cq').addEventListener('input',codes);
 $('cgs').addEventListener('click',e=>{const b=e.target.closest('.go');if(!b)return;const g=CG[+b.dataset.g];cat=g.cat;brand=g.brand;q='';$('q1').value='';$('q2').value='';shown=24;tabs();render();$('catalog').scrollIntoView()});
 codes();
-{const u=new URLSearchParams(location.search).get('q');if(u){q=u;$('q1').value=u;$('q2').value=u;cat='all';brand='';ty='';skipB=skipT=false;shown=24;tabs();render();setTimeout(()=>$('catalog').scrollIntoView(),100)}}
+{const u=new URLSearchParams(location.search).get('q');if(u){q=u;$('q1').value=u;$('q2').value=u;cat='all';brand='';ty='';ser='';skipB=skipT=skipS=false;shown=24;tabs();render();setTimeout(()=>$('catalog').scrollIntoView(),100)}}
 async function sendZ(data,msgEl,btn){
  const digits=(data.phone||'').replace(/\D/g,'');
  if(digits.length<10){msgEl.textContent='Вкажіть номер телефону, щоб майстер міг з вами зв\'язатися.';return false}
