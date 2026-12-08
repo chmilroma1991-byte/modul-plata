@@ -390,8 +390,8 @@ const items=D.map((r,i)=>({id:i,cat:r[0],brand:r[1],kind:r[2],code:r[3],model:r[
 const fmt=n=>n.toLocaleString('uk-UA').replace(/\s/g,'\u00a0');
 items.sort((a,b)=>(b.ph?1:0)-(a.ph?1:0));items.forEach((it,i)=>it.id=i);
 const norm=s=>s.toLowerCase().replace(/[\s\-_.\/]/g,'');
-const TY={main:'Силові',mainD:'Силові з сушкою',ind:'Панелі управління',indD:'Панелі управління з сушкою',kit:'Комплекти'};
-items.forEach(it=>{const t=(it.kind+' '+it.model+' '+it.code).toLowerCase();it.ty=it.cat==='motor'?'':(/\+|комплект/.test(it.code+' '+it.model.toLowerCase())?'kit':/панел\S* управл|індикац|дисплей/.test(t)?'ind':'main');if(it.ty&&it.ty!=='kit'&&/з сушкою/.test(t))it.ty+='D'});
+const TY={main:'Силові',mainD:'Силові з сушкою',ind:'Панелі управління',indD:'Панелі управління з сушкою',maxx:'Bosch Maxx',kit:'Комплекти'};
+items.forEach(it=>{const t=(it.kind+' '+it.model+' '+it.code).toLowerCase();it.ty=it.cat==='motor'?'':/сендвіч|maxx/.test(t)?'maxx':(/\+|комплект/.test(it.code+' '+it.model.toLowerCase())?'kit':/панел\S* управл|індикац|дисплей/.test(t)?'ind':'main');if(it.ty&&it.ty!=='kit'&&/з сушкою/.test(t))it.ty+='D'});
 items.forEach(it=>{const m=(it.code+' '+it.model+' '+it.note).match(/Serie\s?(\d)|iQ\s?(\d00)|(HomeProfessional)/i);it.ser=m?(m[1]?'Serie '+m[1]:m[2]?'iQ'+m[2]:'HomeProfessional'):''});
 items.forEach(it=>it.key=norm([it.seen,it.code,it.brand,it.kind,it.model,it.note,it.fits,CAT[it.cat]].join(' ')));
 const $=id=>document.getElementById(id);
