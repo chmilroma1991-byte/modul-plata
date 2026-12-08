@@ -464,10 +464,18 @@ const openWhere=e=>{e&&e.preventDefault();$('whereDlg').showModal()};$('wMiniFig
 $('tabs').addEventListener('click',e=>{const t=e.target.closest('.tile,.crumb');if(!t)return;const d=t.dataset;
 if(d.r==='c'){cat='all';brand='';ty='';ser='';skipB=skipT=skipS=false}else if(d.r==='b'){brand='';ty='';ser='';skipB=skipT=skipS=false}else if(d.r==='t'){ty='';ser='';skipT=skipS=false}else if(d.r==='s'){ser='';skipS=false}
 else if(d.c){cat=d.c;brand='';ty='';ser='';skipB=skipT=skipS=false}else if(d.b){if(d.b==='*'){brand='';skipB=true}else brand=d.b;ty='';ser='';skipT=skipS=false}else if(d.t){if(d.t==='*'){ty='';skipT=true}else ty=d.t;ser='';skipS=false}else if(d.s){if(d.s==='*'){ser='';skipS=true}else ser=d.s}
-shown=24;tabs();render();const c=$('catalog');if(c.getBoundingClientRect().top<0)c.scrollIntoView({behavior:'smooth'})});
+shown=24;tabs();render();navPush();const c=$('catalog');if(c.getBoundingClientRect().top<0)c.scrollIntoView({behavior:'smooth'})});
+const navSt=()=>({cat,brand,ty,ser,skipB,skipT,skipS,q});
+function navPush(){try{history.pushState(navSt(),'')}catch(e){}}
+{const _sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){_sm.call(this);if(!this._h){this._h=1;try{history.pushState(Object.assign(navSt(),{dlg:this.id}),'')}catch(e){}}};
+document.querySelectorAll('dialog').forEach(g=>g.addEventListener('close',()=>{if(g._h){g._h=0;if(history.state&&history.state.dlg===g.id)history.back()}}));}
+window.addEventListener('popstate',e=>{let had=false;document.querySelectorAll('dialog[open]').forEach(g=>{if(g._h){g._h=0;g.close();had=true}});const st=e.state;if(had&&st&&!st.dlg)return;const s0=st||{cat:'all',brand:'',ty:'',ser:'',skipB:false,skipT:false,skipS:false,q:''};
+({cat,brand,ty,ser,skipB,skipT,skipS,q}=s0);$('q1').value=q||'';$('q2').value=q||'';shown=24;tabs();render()});
+try{history.replaceState(navSt(),'')}catch(e){}
+
 $('brand').addEventListener('change',e=>{brand=e.target.value;shown=24;render()});
 $('q2').addEventListener('input',e=>{q=e.target.value;$('q1').value=q;shown=24;render()});
-$('heroSearch').addEventListener('submit',e=>{e.preventDefault();q=$('q1').value;$('q2').value=q;cat='all';brand='';ty='';ser='';skipB=skipT=skipS=false;shown=24;tabs();render();$('q1').blur();setTimeout(()=>window.scrollTo({top:$('catalog').getBoundingClientRect().top+scrollY-64,behavior:'smooth'}),60)});
+$('heroSearch').addEventListener('submit',e=>{e.preventDefault();q=$('q1').value;$('q2').value=q;cat='all';brand='';ty='';ser='';skipB=skipT=skipS=false;shown=24;tabs();render();navPush();$('q1').blur();setTimeout(()=>window.scrollTo({top:$('catalog').getBoundingClientRect().top+scrollY-64,behavior:'smooth'}),60)});
 $('more').addEventListener('click',()=>{shown+=24;render()});
 $('list').addEventListener('click',e=>{const p=e.target.closest('.ph');if(p){$('lbImg').src=p.dataset.ph;$('lbOpen').href=p.dataset.ph;lbZ(1);$('lbImg').alt='Плата '+p.dataset.code;$('lbCap').textContent=p.dataset.code;$('lb').showModal();return}const b=e.target.closest('.add');if(!b)return;const id=+b.dataset.id;req.has(id)?req.delete(id):req.add(id);save();render()});
 function reqText(){
