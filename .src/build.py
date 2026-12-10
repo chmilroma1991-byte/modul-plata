@@ -57,9 +57,16 @@ for r in d:
     if note: rows.append(f'<li>{E(note)}</li>')
     img=f'<a href="/{E(ph)}" target="_blank" title="Відкрити фото в повному розмірі"><img src="/{E(ph)}" alt="Плата {E(code)}" style="width:100%;max-width:640px;border-radius:12px;display:block;margin:16px 0 4px"></a><div style="font-size:13px;color:#888;margin-bottom:12px">Натисніть на фото, щоб відкрити його в повному розмірі (можна збільшити й зберегти)</div>' if ph else ''
     q=E(re.sub(r'\s+',' ',code))
+    prod={"@context":"https://schema.org","@type":"Product","name":f"{code} — б/в {what}","sku":code,"mpn":code,"brand":{"@type":"Brand","name":brand.split(' / ')[0]},"description":desc,"url":f"{SITE}/p/{slug}.html"}
+    if ph: prod["image"]=f"{SITE}/{ph}"
+    if pr:
+        prod["offers"]={"@type":"Offer","price":str(pr),"priceCurrency":"UAH","availability":"https://schema.org/InStock" if qty else "https://schema.org/OutOfStock","itemCondition":"https://schema.org/UsedCondition","url":f"{SITE}/p/{slug}.html","seller":{"@type":"Organization","name":"Модуль, Ківерці"},
+          "shippingDetails":{"@type":"OfferShippingDetails","shippingDestination":{"@type":"DefinedRegion","addressCountry":"UA"},"deliveryTime":{"@type":"ShippingDeliveryTime","handlingTime":{"@type":"QuantitativeValue","minValue":0,"maxValue":1,"unitCode":"DAY"},"transitTime":{"@type":"QuantitativeValue","minValue":1,"maxValue":3,"unitCode":"DAY"}}}}
+    jld='<script type="application/ld+json">'+json.dumps(prod,ensure_ascii=False).replace('</','<\\/')+'</script>'
     page=f'''<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{SITE}/p/{slug}.html">
 {f'<meta property="og:image" content="{SITE}/{E(ph)}">' if ph else ''}
+{jld}
 <style>body{{font:17px/1.5 system-ui,sans-serif;margin:0;background:#f6f5f1;color:#14231b}}header{{background:#0f3d2a;padding:14px 20px}}header a{{color:#fff;font-weight:700;text-decoration:none}}main{{max-width:720px;margin:0 auto;padding:20px}}h1{{font-size:28px;line-height:1.2;margin:8px 0}}.c{{font-family:monospace;font-size:20px;color:#0f3d2a}}.btn{{display:inline-block;background:#0f3d2a;color:#fff;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:600;margin:8px 8px 0 0}}.g{{background:#fff;color:#0f3d2a;border:1px solid #0f3d2a}}</style></head><body>
 <header><a href="/">← Модуль — каталог плат</a></header><main>
 <div class="c">{E(code)}</div><h1>{E(name)} — б/в {E(what)}</h1>{img}
