@@ -176,11 +176,13 @@
   "57": "9001 105 666",
   "59": "8001 068 213"
  },
- "Whirlpool / Indesit": {
+ "Whirlpool": {
   "1": "W10789861/B (WAVE_ECO_2 K5A2) з панеллю, Whirlpool 6 кг",
-  "2": "W11090222/B (WAVE_ECO_T K5) з панеллю, Indesit 5 кг 1000 об",
   "4": "W10789861/B (WAVE_ECO_2 K5A2) з панеллю, Whirlpool 6 кг, з проводкою",
-  "5": "W10789795/A (WAVE_ECO_B K2AB) з панеллю, Whirlpool 6 кг SenseInverter",
+  "5": "W10789795/A (WAVE_ECO_B K2AB) з панеллю, Whirlpool 6 кг SenseInverter"
+ },
+ "Merloni (Indesit)": {
+  "2": "W11090222/B (WAVE_ECO_T K5) з панеллю, Indesit 5 кг 1000 об",
   "6": "W11090226/B (WAVE_ECO_2 K5A2) з панеллю, Indesit 6 кг 1200 об, з проводкою",
   "7": "Indesit: 16200284301 + Delta 21501169600 з панеллю"
  }
