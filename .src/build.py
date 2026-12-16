@@ -55,6 +55,7 @@ for r in d:
     if mdl: rows.append(f'<li>Маркування: {E(mdl)}</li>')
     if fits: rows.append(f'<li>Ставилась у: {E(fits)}</li>')
     if note: rows.append(f'<li>{E(note)}</li>')
+    if 'платформ' in (model+' '+note).lower(): rows.append('<li>Платформа — це розводка плати й набір електронних компонентів на ній. Якщо платформа збігається з вашою, модуль можна прошити під вашу модель.</li>')
     img=f'<a href="/{E(ph)}" target="_blank" title="Відкрити фото в повному розмірі"><img src="/{E(ph)}" alt="Плата {E(code)}" style="width:100%;max-width:640px;border-radius:12px;display:block;margin:16px 0 4px"></a><div style="font-size:13px;color:#888;margin-bottom:12px">Натисніть на фото, щоб відкрити його в повному розмірі (можна збільшити й зберегти)</div>' if ph else ''
     q=E(re.sub(r'\s+',' ',code))
     prod={"@context":"https://schema.org","@type":"Product","name":f"{code} — б/в {what}","sku":code,"mpn":code,"brand":{"@type":"Brand","name":brand.split(' / ')[0]},"description":desc,"url":f"{SITE}/p/{slug}.html"}
