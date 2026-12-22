@@ -198,6 +198,16 @@ h2{font-size:30px!important}}
 <h2 style="font-size:36px;margin-bottom:16px">Каталог плат</h2>
 <div id="tabs"></div>
 <div class="toolbar brands" id="brands" hidden></div><div class="toolbar brands" id="types" hidden></div>
+<div id="tubHelp" hidden style="margin:0 0 18px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--card)">
+<h3 style="font-size:20px;margin-bottom:8px">Пошук за параметрами вала</h3>
+<p style="margin:0 0 4px">Заміряйте вал на своєму барабані штангенциркулем (у мм) і впишіть, що знаєте — решту можна лишити порожнім.</p>
+<svg viewBox="0 0 520 170" style="width:100%;max-width:520px;height:auto;display:block;margin:6px 0 10px" role="img" aria-label="Схема вала барабана" fill="none" stroke="#0f3d2a" stroke-width="2" font-family="Inter,sans-serif" font-size="14"><path d="M20 30h60v110H20z" fill="#e8e6df"/><text x="12" y="165" stroke="none" fill="#0f3d2a">хрестовина</text><path d="M80 55h120v60H80z" fill="#f3efe4"/><path d="M200 62h110v46H200z" fill="#f3efe4"/><path d="M310 70h110v30H310z" fill="#f3efe4"/><path d="M420 76h40v18h-40z" fill="#f3efe4"/><path d="M80 25h380" stroke-dasharray="4 4"/><path d="M80 20v10M460 20v10"/><text x="230" y="18" stroke="none" fill="#0f3d2a" font-weight="700">H — довжина вала</text><path d="M140 55v60M135 60l5-5 5 5M135 110l5 5 5-5"/><text x="100" y="132" stroke="none" fill="#0f3d2a">Ø сальника</text><path d="M255 62v46M250 67l5-5 5 5M250 103l5 5 5-5"/><text x="195" y="150" stroke="none" fill="#0f3d2a">Ø вел. підшипника</text><path d="M365 70v30M360 75l5-5 5 5M360 95l5 5 5-5"/><text x="330" y="128" stroke="none" fill="#0f3d2a">Ø мал. підшипника</text></svg>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
+<label>Ø під сальник<input class="tb-search tp" style="width:100%;box-sizing:border-box;display:block;margin-top:4px" data-i="0" type="number" inputmode="numeric" placeholder="напр. 30"></label>
+<label>Ø вел. підшипника<input class="tb-search tp" style="width:100%;box-sizing:border-box;display:block;margin-top:4px" data-i="1" type="number" inputmode="numeric" placeholder="напр. 25"></label>
+<label>Ø мал. підшипника<input class="tb-search tp" style="width:100%;box-sizing:border-box;display:block;margin-top:4px" data-i="2" type="number" inputmode="numeric" placeholder="напр. 20"></label>
+<label>H, довжина вала<input class="tb-search tp" style="width:100%;box-sizing:border-box;display:block;margin-top:4px" data-i="3" type="number" inputmode="numeric" placeholder="напр. 73"></label>
+</div><small style="color:#777">Діаметри — точний збіг, довжина — ±2 мм.</small></div>
 <div id="motorHelp" hidden style="margin:0 0 18px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--card)">
 <h3 style="font-size:20px;margin-bottom:8px">Як міряємо двигун</h3>
 <svg viewBox="0 0 680 230" style="width:100%;height:auto;display:block" role="img" aria-label="Схема вимірювання двигуна"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5"/></marker></defs>
@@ -401,7 +411,9 @@ const hasT=(i,t)=>i.ty===t||i.ty2===t;
 items.forEach(it=>{const m=(it.code+' '+it.model+' '+it.note).match(/Serie\s?(\d)|iQ\s?(\d00)|(HomeProfessional)/i);it.ser=m?(m[1]?'Serie '+m[1]:m[2]?'iQ'+m[2]:'HomeProfessional'):''});
 items.forEach(it=>it.key=norm([it.seen,it.code,it.brand,it.kind,it.model,it.note,it.fits,CAT[it.cat]].join(' ')));
 const $=id=>document.getElementById(id);
-let cat='all',brand='',ty='',ser='',q='',shown=24;
+let cat='all',brand='',ty='',ser='',q='',shown=24;const tp=['','','',''];
+const tpar=it=>{const m=(it.code+' '+it.note).replace(/х/g,'x').match(/(\d+)\s*[×x*]\s*(\d+)\s*[×x*]\s*(\d+)[^\d]*?[HН]\s*(\d+)/);return m?m.slice(1).map(Number):null};
+const tpOk=it=>{if(it.cat!=='tub'||tp.every(v=>v===''))return true;const m=tpar(it);if(!m)return false;return tp.every((v,i)=>v===''||(i===3?Math.abs(m[i]-v)<=2:m[i]===+v))};
 let req=new Set();
 try{(JSON.parse(localStorage.getItem('req')||'[]')).forEach(c=>{const it=items.find(x=>x.code===c);if(it)req.add(it.id)})}catch(e){}
 const save=()=>{try{localStorage.setItem('req',JSON.stringify([...req].map(i=>items[i].code)))}catch(e){}};
@@ -456,14 +468,14 @@ function what(it){
 }
 function render(){
   const nq=norm(q);
-  const f=items.filter(i=>(cat==='all'||i.cat===cat)&&(!brand||i.brand===brand)&&(!ty||hasT(i,ty))&&(!ser||(ser==='-'?!i.ser:i.ser===ser))&&(!nq||i.key.includes(nq)));
+  const f=items.filter(i=>(cat==='all'||i.cat===cat)&&(!brand||i.brand===brand)&&(!ty||hasT(i,ty))&&(!ser||(ser==='-'?!i.ser:i.ser===ser))&&(!nq||i.key.includes(nq))&&tpOk(i));
   $('count').textContent=f.length?`Знайдено: ${f.length}`:'Нічого не знайдено';
   $('list').innerHTML=f.length?f.slice(0,shown).map(it=>{
     const m=it.cat==='motor'?[it.note?'Маркування: '+it.note:'','Б/в. Розміри в см — див. схему вище'].filter(Boolean).join(' · '):[it.model&&it.kind?it.model:(/^(ревізія|платформа)/.test(it.model)?it.model:''),it.note].filter(Boolean).join(' · ');
     return `<article class="item">${it.ph?`<button class="ph" data-ph="${esc(it.ph)}" data-code="${esc(it.code)}" aria-label="Фото плати ${esc(it.code)}"><img src="${esc(it.ph)}" alt="Плата ${esc(it.code)}" loading="lazy"></button>`:`<div class="nophoto"><div class="lbl"><b>${esc(it.code)}</b><span>${esc(it.brand)}${it.model&&!/^(ревізія|платформа)/.test(it.model)?'':(it.model?' · '+esc(it.model):'')}</span><span class="bars"></span></div><small>Фото надішлемо у Viber на запит</small></div>`}<div class="code" title="${esc(it.code)}">${esc(it.code)}</div><div class="what">${what(it)}</div>${m?`<div class="meta">${esc(m)}</div>`:''}${/платформ/i.test(it.model+' '+it.note)&&!/не перепрошив/.test(it.note)?'<div class="meta" style="font-style:italic">Платформа — це розводка плати й набір електронних компонентів на ній. Якщо платформа збігається з вашою, модуль можна прошити під вашу модель.</div>':''}${it.fits?`<div class="fits"><b>Стояла в:</b> ${esc(it.fits)}</div>`:''}${it.seen?`<div class="fits"><b>Зустрічається в моделях:</b> ${esc(it.seen)} <span class="meta">(за даними оголошень, сумісність уточнюйте)</span></div>`:''}${it.fw?`<div class="meta">З прошивкою під вашу машину — ${fmt(it.fw)} грн</div>`:(it.cat==='dish'&&/Bosch/.test(it.brand)?'<div class="meta">З прошивкою під вашу машину — від 1\u00a0800 грн</div>':'')}${it.cat==='wash'&&it.brand==='Bosch / Siemens'&&it.kind==='силові модулі'&&!/прошит|прошив/.test(it.note)?'<div class="meta">Перепрограмую під вашу машину (модулі 2015–2020 рр.), прошивка оплачується окремо</div>':''}<div class="foot"><span class="stock"><span class="price">${it.pr?(it.exact?'':'від ')+fmt(it.pr)+' грн':'Ціна за запитом'}</span><br>${it.kit?`<span class="kitl">${esc(it.kit)}${it.kp?' — <b>'+(it.exact?'':'від ')+fmt(it.kp)+' грн</b>':''}</span><br>`:''}В наявності: ${it.qty} шт</span><button class="add${req.has(it.id)?' on':''}" data-id="${it.id}">${req.has(it.id)?'Прибрати ✕':'У кошик'}</button></div></article>`}).join('')
     :`<div class="noresult"><p><b>«${esc(q)}» у каталозі поки немає.</b></p><p>Можливо, плата є, але ще не внесена на сайт. Залиште запит — перевіримо склад.</p><a class="btn" style="text-decoration:none;display:inline-block" href="#zapyt" data-zq="${esc(q)}">Залишити запит на цей код</a></div>`;
   $('more').hidden=f.length<=shown;
-  $('motorHelp').hidden=cat!=='motor';
+  $('motorHelp').hidden=cat!=='motor';$('tubHelp').hidden=cat!=='tub';
   bar();
 }
 function bar(){
@@ -486,6 +498,7 @@ try{history.replaceState(navSt(),'')}catch(e){}
 
 
 $('brand').addEventListener('change',e=>{brand=e.target.value;shown=24;render()});
+document.querySelectorAll('.tp').forEach(el=>el.addEventListener('input',e=>{tp[+e.target.dataset.i]=e.target.value.trim();shown=24;render()}));
 $('q2').addEventListener('input',e=>{q=e.target.value;$('q1').value=q;shown=24;render()});
 $('heroSearch').addEventListener('submit',e=>{e.preventDefault();q=$('q1').value;$('q2').value=q;cat='all';brand='';ty='';ser='';skipB=skipT=skipS=false;shown=24;tabs();render();navPush();$('q1').blur();setTimeout(()=>window.scrollTo({top:$('catalog').getBoundingClientRect().top+scrollY-64,behavior:'smooth'}),60)});
 $('more').addEventListener('click',()=>{shown+=24;render()});
