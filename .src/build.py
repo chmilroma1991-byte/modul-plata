@@ -9,13 +9,13 @@ for r in d:
         r[9]=0
         if len(r)>14: r[14]=0
 raw=json.dumps(d,ensure_ascii=False,separators=(',',':'))
-CAT={'wash':'Пральні машини','dry':'Сушильні машини','dish':'Посудомийні машини','motor':'Двигуни','auto':'Автозапчастини'}
+CAT={'wash':'Пральні машини','dry':'Сушильні машини','dish':'Посудомийні машини','motor':'Двигуни','tub':'Баки з барабанами','auto':'Автозапчастини'}
 LINKS={}
 
 # --- Окрема сторінка на кожну плату: /p/<код>.html (щоб Google знаходив за кодом) ---
 import shutil, datetime
 SITE='https://modul-plata.com.ua'
-KC={'wash':'пральної машини','dry':'сушильної машини','dish':'посудомийної машини','auto':''}
+KC={'wash':'пральної машини','dry':'сушильної машини','dish':'посудомийної машини','auto':'','tub':''}
 P=os.path.join(R,'..','p'); shutil.rmtree(P,ignore_errors=True); os.makedirs(P)
 def fmt(n): return f'{n:,}'.replace(',',' ')
 used=set(); urls=[]
@@ -33,11 +33,12 @@ for r in d:
     used.add(slug)
     mdl=model if model and model!='двигун' else ''
     name=f'Модуль {code}' + (f' ({mdl})' if mdl else '')
-    what=f'плата для {KC[cat]} {brand}' + (f', {kind}' if kind else '') if cat!='auto' else f'{kind} {brand}, {fits}'
+    what=f'плата для {KC[cat]} {brand}' + (f', {kind}' if kind else '') if cat not in ('auto','tub') else (f'{kind} {brand}, {fits}' if cat=='auto' else f'бак з барабаном для пральної машини {brand}')
+    if cat=='tub': name=f'Бак з барабаном {brand}'
     if cat=='auto': name=f'{kind.capitalize()} {brand} {code}'
     price=(('' if exact else 'від ')+fmt(pr)+' грн') if pr else 'ціна за запитом'
     title=f'{code}{" "+mdl if mdl else ""} — б/в {what} | Модуль, Ківерці'
-    desc=f'{name}: б/в {what}. {price.capitalize()}, в наявності {qty} шт.{" Перевірена майстром," if cat!="auto" else ""} відправка Новою Поштою по Україні.'
+    desc=f'{name}: б/в {what}. {price.capitalize()}, в наявності {qty} шт.{" Перевірена майстром," if cat not in ("auto","tub") else ""} відправка Новою Поштою по Україні.'
     rows=[f'<li>Ціна: <b>{E(price)}</b></li>']
     if kit: rows.append(f'<li>{E(kit)}'+(f': <b>{fmt(kp)} грн</b>' if kp else '')+'</li>')
     if fw: rows.append(f'<li>З прошивкою під вашу машину: <b>{fmt(fw)} грн</b></li>')
@@ -62,7 +63,7 @@ for r in d:
 <header><a href="/">← Модуль — каталог плат</a></header><main>
 <div class="c">{E(code)}</div><h1>{E(name)} — б/в {E(what)}</h1>{img}
 <ul>{"".join(rows)}</ul>
-<p>{"Б/в плата, перевірена майстром з досвідом понад 15 років. " if cat!="auto" else "Оригінал, б/в. Самовивіз з Ківерців. "}Відправка Новою Поштою по всій Україні, оплата на рахунок ФОП або накладеним платежем.</p>
+<p>{"Б/в плата, перевірена майстром з досвідом понад 15 років. " if cat not in ("auto","tub") else ("Оригінал, б/в. " if cat=="auto" else "Б/в. ")+"Самовивіз з Ківерців. "}Відправка Новою Поштою по всій Україні, оплата на рахунок ФОП або накладеним платежем.</p>
 <a class="btn" href="/?q={q}#catalog">Замовити на сайті</a><a class="btn g" href="tel:+380663775346">066 377 53 46</a>
 </main></body></html>'''
     open(os.path.join(P,slug+'.html'),'w').write(page)
@@ -74,7 +75,7 @@ sm+=[f'<url><loc>{u}</loc><lastmod>{today}</lastmod></url>' for u in urls]+['</u
 open(os.path.join(R,'..','sitemap.xml'),'w').write('\n'.join(sm)+'\n')
 print('pages',len(urls))
 out=[]
-for c in ['wash','dry','dish','auto','motor']:
+for c in ['wash','dry','dish','tub','auto','motor']:
     for b in sorted(k[1] for k in LINKS if k[0]==c):
         out.append('<p><b>%s %s:</b> %s</p>'%(CAT[c],E(b),', '.join(LINKS[(c,b)])))
 for c in ['motor']:

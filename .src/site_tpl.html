@@ -65,7 +65,7 @@ nav a{text-decoration:none;opacity:.85;padding:6px 0}nav a:hover{opacity:1;color
 .crumbs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.crumb{border:1px solid var(--pcb);background:var(--pcb);color:var(--silk);font:600 15px Inter,sans-serif;padding:9px 14px;border-radius:999px;cursor:pointer;min-height:42px}.crumb b{opacity:.75;margin-inline-start:6px}
 .stepH{font:700 18px Inter,sans-serif;margin:2px 0 10px}.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-bottom:16px}
 .tile{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:start;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 16px Inter,sans-serif;padding:14px 16px;border-radius:12px;cursor:pointer;min-height:58px}.tile:hover{border-color:var(--cu)}.tile small{color:var(--mute);font-weight:500}
-.tiles.c4{grid-template-columns:repeat(4,1fr)}.tiles.c5{grid-template-columns:repeat(5,1fr)}.tile.big{flex-direction:column;justify-content:center;text-align:center;gap:6px;padding:18px 12px;min-height:150px}.tile.big span{line-height:1.25}
+.tiles.c4{grid-template-columns:repeat(4,1fr)}.tiles.c5{grid-template-columns:repeat(3,1fr)}.tile.big{flex-direction:column;justify-content:center;text-align:center;gap:6px;padding:18px 12px;min-height:150px}.tile.big span{line-height:1.25}
 .ico{display:block;width:64px;height:64px;color:var(--pcb)}.ico svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.tile.big:hover .ico{color:var(--cu)}
 @media(max-width:760px){.tiles.c4,.tiles.c5{grid-template-columns:1fr 1fr}.tile.big{min-height:130px;font-size:15px}.ico{width:52px;height:52px}.tiles{grid-template-columns:1fr 1fr}.tile{font-size:15px;padding:12px}}
 .tab{border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Inter,sans-serif;padding:10px 16px;border-radius:999px;cursor:pointer;min-height:44px}
@@ -389,14 +389,14 @@ h2{font-size:30px!important}}
 {
 const PHONE='066 377 53 46';
 const D=__DATA__;
-const SH={wash:'Пральні',dry:'Сушильні',dish:'Посудомийні',motor:'Двигуни',auto:'Авто'};const CAT={wash:'Модулі для пральних машин',dry:'Модулі для сушильних машин',dish:'Модулі для посудомийних машин',motor:'Двигуни для пральних машин',auto:'Автозапчастини'};
-const FOR={wash:'Модуль для пральної машини',dry:'Модуль для сушильної машини',dish:'Модуль для посудомийної машини',motor:'Двигун для пральної машини',auto:'Автозапчастина'};
+const SH={wash:'Пральні',dry:'Сушильні',dish:'Посудомийні',motor:'Двигуни',tub:'Баки',auto:'Авто'};const CAT={wash:'Модулі для пральних машин',dry:'Модулі для сушильних машин',dish:'Модулі для посудомийних машин',motor:'Двигуни для пральних машин',tub:'Баки з барабанами для пральних машин',auto:'Автозапчастини'};
+const FOR={wash:'Модуль для пральної машини',dry:'Модуль для сушильної машини',dish:'Модуль для посудомийної машини',motor:'Двигун для пральної машини',tub:'Бак з барабаном',auto:'Автозапчастина'};
 const items=D.map((r,i)=>({id:i,cat:r[0],brand:r[1],kind:r[2],code:r[3],model:r[4],qty:r[5],note:r[6],fits:r[7],ph:r[8]||'',pr:r[9]||0,kit:r[10]||'',seen:r[11]||'',exact:r[12]||0,fw:r[13]||0,kp:r[14]||0}));
 const fmt=n=>n.toLocaleString('uk-UA').replace(/\s/g,'\u00a0');
 items.sort((a,b)=>(b.ph?1:0)-(a.ph?1:0));items.forEach((it,i)=>it.id=i);
 const norm=s=>s.toLowerCase().replace(/[\s\-_.\/]/g,'');
 const TY={main:'Силові',mainD:'Силові з сушкою',ind:'Панелі управління',indD:'Панелі управління з сушкою',maxx:'Bosch Maxx',inv:'Інверторні модулі (управління двигуном)',kit:'Комплекти'};
-items.forEach(it=>{const t=(it.kind+' '+it.model+' '+it.code).toLowerCase();it.ty=it.cat==='motor'||it.cat==='auto'?'':it.kind==='інверторні модулі'?'inv':/сендвіч|maxx/.test(t)?'maxx':(/\+/.test(it.code)||/\s\+\s|комплект/.test(it.model.toLowerCase())?'kit':/управління двигун/.test(t)?'inv':/панел\S* управл|індикац|дисплей/.test(t)?'ind':'main');if(it.ty&&it.ty!=='kit'&&/з сушкою/.test(t))it.ty+='D'});
+items.forEach(it=>{const t=(it.kind+' '+it.model+' '+it.code).toLowerCase();it.ty=['motor','auto','tub'].includes(it.cat)?'':it.kind==='інверторні модулі'?'inv':/сендвіч|maxx/.test(t)?'maxx':(/\+/.test(it.code)||/\s\+\s|комплект/.test(it.model.toLowerCase())?'kit':/управління двигун/.test(t)?'inv':/панел\S* управл|індикац|дисплей/.test(t)?'ind':'main');if(it.ty&&it.ty!=='kit'&&/з сушкою/.test(t))it.ty+='D'});
 const hasT=(i,t)=>i.ty===t||i.ty2===t;
 items.forEach(it=>{const m=(it.code+' '+it.model+' '+it.note).match(/Serie\s?(\d)|iQ\s?(\d00)|(HomeProfessional)/i);it.ser=m?(m[1]?'Serie '+m[1]:m[2]?'iQ'+m[2]:'HomeProfessional'):''});
 items.forEach(it=>it.key=norm([it.seen,it.code,it.brand,it.kind,it.model,it.note,it.fits,CAT[it.cat]].join(' ')));
@@ -413,6 +413,7 @@ const ICO={
 wash:'<svg viewBox="0 0 48 48"><rect x="8" y="4" width="32" height="40" rx="4"/><path d="M8 13h32"/><circle cx="14" cy="8.5" r="1.4"/><path d="M30 8.5h6"/><circle cx="24" cy="28" r="10"/><path d="M17 29c3 2.5 7 2.5 10 0s5-2 7-.5"/></svg>',
 dry:'<svg viewBox="0 0 48 48"><rect x="8" y="4" width="32" height="40" rx="4"/><path d="M8 13h32"/><circle cx="14" cy="8.5" r="1.4"/><path d="M30 8.5h6"/><circle cx="24" cy="28" r="10"/><path d="M20 24c-1.5 1.5 1.5 3 0 4.5s1.5 3 0 4.5M24 23c-1.5 1.5 1.5 3 0 4.5s1.5 3 0 4.5M28 24c-1.5 1.5 1.5 3 0 4.5s1.5 3 0 4.5"/></svg>',
 dish:'<svg viewBox="0 0 48 48"><rect x="8" y="4" width="32" height="40" rx="4"/><path d="M8 12h32"/><path d="M13 8h10"/><circle cx="34" cy="8" r="1.4"/><path d="M12 22h24M12 33h24"/><path d="M16 22v-4M20 22v-5M24 22v-4M28 22v-5M32 22v-4"/><path d="M15 33c0-3 3-5 6-5M24 33c0-3 3-5 6-5"/><path d="M21 16h6"/></svg>',
+tub:'<svg viewBox="0 0 48 48"><ellipse cx="24" cy="24" rx="18" ry="18"/><circle cx="24" cy="24" r="2.5"/><path d="M24 21.5V8M21.8 25.3 10.5 32M26.2 25.3 37.5 32"/></svg>',
 auto:'<svg viewBox="0 0 48 48"><path d="M6 30v-6l5-9h26l5 9v6z"/><path d="M11 15l-2 9h30l-2-9"/><circle cx="14" cy="32" r="4"/><circle cx="34" cy="32" r="4"/><path d="M4 24h4M40 24h4"/></svg>',
 motor:'<svg viewBox="0 0 48 48"><rect x="15" y="12" width="24" height="24" rx="5"/><path d="M15 17h-3v14h3"/><path d="M12 24H8"/><rect x="3" y="17" width="5" height="14" rx="1.5"/><path d="M3 21h5M3 24h5M3 27h5"/><path d="M21 12V8h8v4M21 36v4h8v-4"/><path d="M21 19v10M26 19v10M31 19v10"/><rect x="39" y="20" width="5" height="8" rx="1"/></svg>'};
 let skipB=false,skipT=false,skipS=false;
@@ -434,7 +435,7 @@ function tabs(){
   const tile=(d,v,label,n,ic)=>`<button class="tile${ic?' big':''}" data-${d}="${esc(v)}">${ic?`<i class="ico">${ic}</i>`:''}<span>${label}</span><small>${n}</small></button>`;
   let st='';
   if(cat==='all'){
-    st='<div class="stepH">1. Оберіть техніку</div><div class="tiles c4 c5">'+['wash','dry','dish','motor','auto'].filter(c=>items.some(i=>i.cat===c)).map(c=>tile('c',c,CAT[c],items.filter(i=>i.cat===c).length,ICO[c])).join('')+'</div>';
+    st='<div class="stepH">1. Оберіть техніку</div><div class="tiles c4 c5">'+['wash','dry','dish','motor','tub','auto'].filter(c=>items.some(i=>i.cat===c)).map(c=>tile('c',c,CAT[c],items.filter(i=>i.cat===c).length,ICO[c])).join('')+'</div>';
   }else if(!brand&&!skipB&&bs.length>1){
     st='<div class="stepH">2. Оберіть марку</div><div class="tiles">'+bs.map(b=>tile('b',b,esc(b),items.filter(i=>inC(i)&&i.brand===b).length)).join('')+tile('b','*','Усі марки',items.filter(inC).length)+'</div>';
   }else if(!ty&&!skipT&&ts.length>1&&cat!=='motor'){
@@ -447,6 +448,7 @@ function tabs(){
   $('brands').hidden=true;$('types').hidden=true;
 }
 function what(it){
+  if(it.cat==='tub')return `Бак з барабаном для пральної машини ${esc(it.brand)}`;
   if(it.cat==='auto'){const k=it.kind||'автозапчастина';return `${esc(k[0].toUpperCase()+k.slice(1))} ${esc(it.brand)}`}
   if(it.cat==='motor')return `Двигун для пральної машини ${esc(it.brand)} · ${esc(it.model)}`;
   const k=it.kind||((it.model&&!/^(ревізія|платформа)/.test(it.model))?it.model:'плата керування');
