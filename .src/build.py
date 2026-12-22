@@ -9,13 +9,13 @@ for r in d:
         r[9]=0
         if len(r)>14: r[14]=0
 raw=json.dumps(d,ensure_ascii=False,separators=(',',':'))
-CAT={'wash':'Пральні машини','dry':'Сушильні машини','dish':'Посудомийні машини','motor':'Двигуни'}
+CAT={'wash':'Пральні машини','dry':'Сушильні машини','dish':'Посудомийні машини','motor':'Двигуни','auto':'Автозапчастини'}
 LINKS={}
 
 # --- Окрема сторінка на кожну плату: /p/<код>.html (щоб Google знаходив за кодом) ---
 import shutil, datetime
 SITE='https://modul-plata.com.ua'
-KC={'wash':'пральної машини','dry':'сушильної машини','dish':'посудомийної машини'}
+KC={'wash':'пральної машини','dry':'сушильної машини','dish':'посудомийної машини','auto':''}
 P=os.path.join(R,'..','p'); shutil.rmtree(P,ignore_errors=True); os.makedirs(P)
 def fmt(n): return f'{n:,}'.replace(',',' ')
 used=set(); urls=[]
@@ -33,10 +33,11 @@ for r in d:
     used.add(slug)
     mdl=model if model and model!='двигун' else ''
     name=f'Модуль {code}' + (f' ({mdl})' if mdl else '')
-    what=f'плата для {KC[cat]} {brand}' + (f', {kind}' if kind else '')
+    what=f'плата для {KC[cat]} {brand}' + (f', {kind}' if kind else '') if cat!='auto' else f'{kind} {brand}, {fits}'
+    if cat=='auto': name=f'{kind.capitalize()} {brand} {code}'
     price=(('' if exact else 'від ')+fmt(pr)+' грн') if pr else 'ціна за запитом'
     title=f'{code}{" "+mdl if mdl else ""} — б/в {what} | Модуль, Ківерці'
-    desc=f'{name}: б/в {what}. {price.capitalize()}, в наявності {qty} шт. Перевірена майстром, відправка Новою Поштою по Україні.'
+    desc=f'{name}: б/в {what}. {price.capitalize()}, в наявності {qty} шт.{" Перевірена майстром," if cat!="auto" else ""} відправка Новою Поштою по Україні.'
     rows=[f'<li>Ціна: <b>{E(price)}</b></li>']
     if kit: rows.append(f'<li>{E(kit)}'+(f': <b>{fmt(kp)} грн</b>' if kp else '')+'</li>')
     if fw: rows.append(f'<li>З прошивкою під вашу машину: <b>{fmt(fw)} грн</b></li>')
@@ -45,7 +46,7 @@ for r in d:
     if fits: rows.append(f'<li>Ставилась у: {E(fits)}</li>')
     if note: rows.append(f'<li>{E(note)}</li>')
     if 'платформ' in (model+' '+note).lower() and 'не перепрошив' not in note: rows.append('<li>Платформа — це розводка плати й набір електронних компонентів на ній. Якщо платформа збігається з вашою, модуль можна прошити під вашу модель.</li>')
-    img=f'<a href="/{E(ph)}" target="_blank" title="Відкрити фото в повному розмірі"><img src="/{E(ph)}" alt="Плата {E(code)}" style="width:100%;max-width:640px;border-radius:12px;display:block;margin:16px 0 4px"></a><div style="font-size:13px;color:#888;margin-bottom:12px">Натисніть на фото, щоб відкрити його в повному розмірі (можна збільшити й зберегти)</div>' if ph else ''
+    img=f'<a href="/{E(ph)}" target="_blank" title="Відкрити фото в повному розмірі"><img src="/{E(ph)}" alt="{E(code)}" style="width:100%;max-width:640px;border-radius:12px;display:block;margin:16px 0 4px"></a><div style="font-size:13px;color:#888;margin-bottom:12px">Натисніть на фото, щоб відкрити його в повному розмірі (можна збільшити й зберегти)</div>' if ph else ''
     q=E(re.sub(r'\s+',' ',code))
     prod={"@context":"https://schema.org","@type":"Product","name":f"{code} — б/в {what}","sku":code,"mpn":code,"brand":{"@type":"Brand","name":brand.split(' / ')[0]},"description":desc,"url":f"{SITE}/p/{slug}.html"}
     if ph: prod["image"]=f"{SITE}/{ph}"
@@ -61,7 +62,7 @@ for r in d:
 <header><a href="/">← Модуль — каталог плат</a></header><main>
 <div class="c">{E(code)}</div><h1>{E(name)} — б/в {E(what)}</h1>{img}
 <ul>{"".join(rows)}</ul>
-<p>Б/в плата, перевірена майстром з досвідом понад 15 років. Відправка Новою Поштою по всій Україні, оплата на рахунок ФОП або накладеним платежем.</p>
+<p>{"Б/в плата, перевірена майстром з досвідом понад 15 років. " if cat!="auto" else "Оригінал, б/в. Самовивіз з Ківерців. "}Відправка Новою Поштою по всій Україні, оплата на рахунок ФОП або накладеним платежем.</p>
 <a class="btn" href="/?q={q}#catalog">Замовити на сайті</a><a class="btn g" href="tel:+380663775346">066 377 53 46</a>
 </main></body></html>'''
     open(os.path.join(P,slug+'.html'),'w').write(page)
@@ -73,7 +74,7 @@ sm+=[f'<url><loc>{u}</loc><lastmod>{today}</lastmod></url>' for u in urls]+['</u
 open(os.path.join(R,'..','sitemap.xml'),'w').write('\n'.join(sm)+'\n')
 print('pages',len(urls))
 out=[]
-for c in ['wash','dry','dish','motor']:
+for c in ['wash','dry','dish','auto','motor']:
     for b in sorted(k[1] for k in LINKS if k[0]==c):
         out.append('<p><b>%s %s:</b> %s</p>'%(CAT[c],E(b),', '.join(LINKS[(c,b)])))
 for c in ['motor']:
