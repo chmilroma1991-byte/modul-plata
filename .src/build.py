@@ -10,18 +10,7 @@ for r in d:
         if len(r)>14: r[14]=0
 raw=json.dumps(d,ensure_ascii=False,separators=(',',':'))
 CAT={'wash':'Пральні машини','dry':'Сушильні машини','dish':'Посудомийні машини','motor':'Двигуни'}
-out=[]
-for c in ['wash','dry','dish','motor']:
-    by={}
-    for r in d:
-        if r[0]==c:
-            m=r[4] if re.fullmatch(r'[A-Z][A-Z0-9\-]{2,}',r[4] or '') else ''
-            by.setdefault(r[1],[]).append((m+' '+r[3]).strip())
-    for b in sorted(by):
-        out.append('<p><b>%s %s:</b> %s</p>'%(CAT[c],html.escape(b),html.escape(', '.join(by[b]))))
-t=t.replace('__ALLCODES__','\n'.join(out)).replace('__DATA__',raw.replace('</','<\\/'))
-open(os.path.join(R,'..','index.html'),'w').write(t)
-print('ok',len(d))
+LINKS={}
 
 # --- Окрема сторінка на кожну плату: /p/<код>.html (щоб Google знаходив за кодом) ---
 import shutil, datetime
@@ -77,8 +66,21 @@ for r in d:
 </main></body></html>'''
     open(os.path.join(P,slug+'.html'),'w').write(page)
     urls.append(f'{SITE}/p/{slug}.html')
+    LINKS.setdefault((cat,brand),[]).append(f'<a href="/p/{slug}.html">{E(code)}</a>'+(f' — {fmt(pr)} грн' if pr else ''))
 today=datetime.date.today().isoformat()
 sm=['<?xml version="1.0" encoding="UTF-8"?>','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',f'<url><loc>{SITE}/</loc><lastmod>{today}</lastmod></url>']
 sm+=[f'<url><loc>{u}</loc><lastmod>{today}</lastmod></url>' for u in urls]+['</urlset>']
 open(os.path.join(R,'..','sitemap.xml'),'w').write('\n'.join(sm)+'\n')
 print('pages',len(urls))
+out=[]
+for c in ['wash','dry','dish','motor']:
+    for b in sorted(k[1] for k in LINKS if k[0]==c):
+        out.append('<p><b>%s %s:</b> %s</p>'%(CAT[c],E(b),', '.join(LINKS[(c,b)])))
+for c in ['motor']:
+    by={}
+    for r in d:
+        if r[0]==c: by.setdefault(r[1],[]).append(r[3])
+    for b in sorted(by): out.append('<p><b>%s %s:</b> %s</p>'%(CAT[c],E(b),E(', '.join(x for x in by[b] if x))))
+t=t.replace('__ALLCODES__','\n'.join(out)).replace('__DATA__',raw.replace('</','<\\/'))
+open(os.path.join(R,'..','index.html'),'w').write(t)
+print('ok',len(d))
