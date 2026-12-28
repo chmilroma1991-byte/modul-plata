@@ -9,13 +9,13 @@ for r in d:
         r[9]=0
         if len(r)>14: r[14]=0
 raw=json.dumps(d,ensure_ascii=False,separators=(',',':'))
-CAT={'wash':'Пральні машини','dry':'Сушильні машини','dish':'Посудомийні машини','motor':'Двигуни','tub':'Баки з барабанами','auto':'Автозапчастини'}
+CAT={'wash':'Пральні машини','dry':'Сушильні машини','dish':'Посудомийні машини','motor':'Двигуни','tub':'Баки з барабанами','pump':'Насоси для посудомийних машин','auto':'Автозапчастини'}
 LINKS={}
 
 # --- Окрема сторінка на кожну плату: /p/<код>.html (щоб Google знаходив за кодом) ---
 import shutil, datetime
 SITE='https://modul-plata.com.ua'
-KC={'wash':'пральної машини','dry':'сушильної машини','dish':'посудомийної машини','auto':'','tub':''}
+KC={'wash':'пральної машини','dry':'сушильної машини','dish':'посудомийної машини','auto':'','tub':'','pump':''}
 P=os.path.join(R,'..','p'); shutil.rmtree(P,ignore_errors=True); os.makedirs(P)
 def fmt(n): return f'{n:,}'.replace(',',' ')
 used=set(); urls=[]
@@ -33,12 +33,13 @@ for r in d:
     used.add(slug)
     mdl=model if model and model!='двигун' else ''
     name=f'Модуль {code}' + (f' ({mdl})' if mdl else '')
-    what=f'плата для {KC[cat]} {brand}' + (f', {kind}' if kind else '') if cat not in ('auto','tub') else (f'{kind} {brand}, {fits}' if cat=='auto' else f'бак з барабаном для пральної машини {brand}')
+    what=f'плата для {KC[cat]} {brand}' + (f', {kind}' if kind else '') if cat not in ('auto','tub','pump') else (f'{kind} {brand}, {fits}' if cat=='auto' else (f'циркуляційний насос для посудомийної машини, {model}' if cat=='pump' else f'бак з барабаном для пральної машини {brand}'))
     if cat=='tub': name=f'Бак з барабаном {brand}'
+    if cat=='pump': name=f'Циркуляційний насос {code}' if code!='—' else 'Циркуляційний насос посудомийки'
     if cat=='auto': name=f'{kind.capitalize()} {brand} {code}'
     price=(('' if exact else 'від ')+fmt(pr)+' грн') if pr else 'ціна за запитом'
     title=f'{code}{" "+mdl if mdl else ""} — б/в {what} | Модуль, Ківерці'
-    desc=f'{name}: б/в {what}. {price.capitalize()}, в наявності {qty} шт.{" Перевірена майстром," if cat not in ("auto","tub") else ""} відправка Новою Поштою по Україні.'
+    desc=f'{name}: б/в {what}. {price.capitalize()}, в наявності {qty} шт.{" Перевірена майстром," if cat not in ("auto","tub","pump") else ""} відправка Новою Поштою по Україні.'
     rows=[f'<li>Ціна: <b>{E(price)}</b></li>']
     if kit: rows.append(f'<li>{E(kit)}'+(f': <b>{fmt(kp)} грн</b>' if kp else '')+'</li>')
     if fw: rows.append(f'<li>З прошивкою під вашу машину: <b>{fmt(fw)} грн</b></li>')
@@ -75,7 +76,7 @@ sm+=[f'<url><loc>{u}</loc><lastmod>{today}</lastmod></url>' for u in urls]+['</u
 open(os.path.join(R,'..','sitemap.xml'),'w').write('\n'.join(sm)+'\n')
 print('pages',len(urls))
 out=[]
-for c in ['wash','dry','dish','tub','auto','motor']:
+for c in ['wash','dry','dish','pump','tub','auto','motor']:
     for b in sorted(k[1] for k in LINKS if k[0]==c):
         out.append('<p><b>%s %s:</b> %s</p>'%(CAT[c],E(b),', '.join(LINKS[(c,b)])))
 for c in ['motor']:
