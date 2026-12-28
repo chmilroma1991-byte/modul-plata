@@ -18,6 +18,20 @@ SITE='https://modul-plata.com.ua'
 KC={'wash':'пральної машини','dry':'сушильної машини','dish':'посудомийної машини','auto':'','tub':'','pump':''}
 P=os.path.join(R,'..','p'); shutil.rmtree(P,ignore_errors=True); os.makedirs(P)
 def fmt(n): return f'{n:,}'.replace(',',' ')
+SYN={'inv':'інвертор, драйвер двигуна, плата керування мотором, модуль керування двигуном, inverter, motor control board',
+ 'main':'силовий модуль, головна плата, плата керування, блок керування, електронний модуль, мозги, контролер, control board',
+ 'ind':'панель управління, плата індикації, дисплей, кнопки, індикація, display board',
+ 'kit':'комплект: панель управління + плата керування, модуль у зборі, блок керування, мозги',
+ 'pump':'циркуляційний насос, насос рециркуляції, мотор мийки, насос з ТЕНом',
+ 'tub':'бак, барабан, бак у зборі'}
+def styp(cat,kind,code,model):
+    t=(kind+' '+model+' '+code).lower()
+    if cat in ('pump','tub'): return cat
+    if cat in ('motor','auto'): return ''
+    if kind=='інверторні модулі' or 'управління двигун' in t: return 'inv'
+    if '+' in code or ' + ' in model or 'комплект' in model.lower(): return 'kit'
+    if re.search(r'панел\S* управл|індикац|дисплей',t): return 'ind'
+    return 'main'
 used=set(); urls=[]
 E=html.escape
 for r in d:
@@ -46,11 +60,13 @@ for r in d:
     rows.append(f'<li>В наявності: {qty} шт</li>')
     if mdl: rows.append(f'<li>Маркування: {E(mdl)}</li>')
     if fits: rows.append(f'<li>Ставилась у: {E(fits)}</li>')
+    sy=SYN.get(styp(cat,kind,code,model),'')
+    if sy: rows.append(f'<li>Інші назви: {E(sy)}</li>')
     if note: rows.append(f'<li>{E(note)}</li>')
     if 'платформ' in (model+' '+note).lower() and 'не перепрошив' not in note: rows.append('<li>Платформа — це розводка плати й набір електронних компонентів на ній. Якщо платформа збігається з вашою, модуль можна прошити під вашу модель.</li>')
     img=f'<a href="/{E(ph)}" target="_blank" title="Відкрити фото в повному розмірі"><img src="/{E(ph)}" alt="{E(code)}" style="width:100%;max-width:640px;border-radius:12px;display:block;margin:16px 0 4px"></a><div style="font-size:13px;color:#888;margin-bottom:12px">Натисніть на фото, щоб відкрити його в повному розмірі (можна збільшити й зберегти)</div>' if ph else ''
     q=E(re.sub(r'\s+',' ',code))
-    prod={"@context":"https://schema.org","@type":"Product","name":f"{code} — б/в {what}","sku":code,"mpn":code,"brand":{"@type":"Brand","name":brand.split(' / ')[0]},"description":desc,"url":f"{SITE}/p/{slug}.html"}
+    prod={"@context":"https://schema.org","@type":"Product","name":f"{code} — б/в {what}","sku":code,"mpn":code,"brand":{"@type":"Brand","name":brand.split(' / ')[0]},"description":desc,**({"alternateName":sy} if sy else {}),"url":f"{SITE}/p/{slug}.html"}
     if ph: prod["image"]=f"{SITE}/{ph}"
     if pr:
         prod["offers"]={"@type":"Offer","price":str(pr),"priceCurrency":"UAH","availability":"https://schema.org/InStock" if qty else "https://schema.org/OutOfStock","itemCondition":"https://schema.org/UsedCondition","url":f"{SITE}/p/{slug}.html","seller":{"@type":"Organization","name":"Модуль, Ківерці"},

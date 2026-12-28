@@ -447,7 +447,8 @@ const TY={main:'Силові',mainD:'Силові з сушкою',ind:'Пане
 items.forEach(it=>{const t=(it.kind+' '+it.model+' '+it.code).toLowerCase();it.ty=['motor','auto','tub','pump'].includes(it.cat)?'':it.kind==='інверторні модулі'?'inv':/сендвіч|maxx/.test(t)?'maxx':(/\+/.test(it.code)||/\s\+\s|комплект/.test(it.model.toLowerCase())?'kit':/управління двигун/.test(t)?'inv':/панел\S* управл|індикац|дисплей/.test(t)?'ind':'main');if(it.ty&&it.ty!=='kit'&&/з сушкою/.test(t))it.ty+='D'});
 const hasT=(i,t)=>i.ty===t||i.ty2===t;
 items.forEach(it=>{const m=(it.code+' '+it.model+' '+it.note).match(/Serie\s?(\d)|iQ\s?(\d00)|(HomeProfessional)/i);it.ser=m?(m[1]?'Serie '+m[1]:m[2]?'iQ'+m[2]:'HomeProfessional'):''});
-items.forEach(it=>it.key=norm([it.seen,it.code,it.brand,it.kind,it.model,it.note,it.fits,CAT[it.cat]].join(' ')));
+const SYN={inv:'інвертор драйвер двигуна плата керування мотором модуль керування двигуном inverter',main:'силовий модуль головна плата плата керування блок керування електронний модуль мозги контролер',ind:'панель управління плата індикації дисплей кнопки індикація',kit:'комплект панель управління плата керування блок керування мозги',pump:'циркуляційний насос насос рециркуляції мотор мийки',tub:'бак барабан'};
+items.forEach(it=>{const b=(it.ty||'').replace('D','');const sy=it.cat==='pump'?SYN.pump:it.cat==='tub'?SYN.tub:(b==='kit'?SYN.kit+' '+SYN.main+' '+SYN.ind:(SYN[b]||''));it.key=norm([it.seen,it.code,it.brand,it.kind,it.model,it.note,it.fits,CAT[it.cat],sy].join(' '))});
 const $=id=>document.getElementById(id);
 let cat='all',brand='',ty='',ser='',q='',shown=24;const tp=['','','',''];
 const tpar=it=>{const m=(it.code+' '+it.note).replace(/х/g,'x').match(/(\d+)\s*[×x*]\s*(\d+)\s*[×x*]\s*(\d+)[^\d]*?[HН]\s*(\d+)/);return m?m.slice(1).map(Number):null};
