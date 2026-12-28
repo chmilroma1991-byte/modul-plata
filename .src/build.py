@@ -56,7 +56,7 @@ for r in d:
     desc=f'{name}: б/в {what}. {price.capitalize()}, в наявності {qty} шт.{" Перевірена майстром," if cat not in ("auto","tub","pump") else ""} відправка Новою Поштою по Україні.'
     rows=[f'<li>Ціна: <b>{E(price)}</b></li>']
     if kit: rows.append(f'<li>{E(kit)}'+(f': <b>{fmt(kp)} грн</b>' if kp else '')+'</li>')
-    if fw: rows.append(f'<li>З прошивкою під вашу машину: <b>{fmt(fw)} грн</b></li>')
+    if fw: rows.append(f'<li>З прошивкою під вашу машину: <b>{fmt(fw)} грн</b>. Плату підбираю за кодом з наклейки, а фото таблички з машини (E-Nr і FD) потрібне, щоб прошити плату саме під вашу машину.</li>')
     rows.append(f'<li>В наявності: {qty} шт</li>')
     if mdl: rows.append(f'<li>Маркування: {E(mdl)}</li>')
     if fits: rows.append(f'<li>Ставилась у: {E(fits)}</li>')
